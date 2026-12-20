@@ -1,31 +1,28 @@
-name: Update data
-on:
-  schedule:
-    - cron: '17 6-22 * * 1-5'   # hourly on weekdays, 06:17-22:17 UTC
-    - cron: '17 */6 * * 0,6'    # every 6 hours at weekends (crypto)
-  workflow_dispatch:            # lets you run it manually from the Actions tab
-permissions:
-  contents: write
-concurrency:
-  group: update-data
-  cancel-in-progress: false
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: python scripts/update_data.py
-        env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-      - name: Commit the new data
-        run: |
-          git config user.name "macro-bot"
-          git config user.email "macro-bot@users.noreply.github.com"
-          git add docs/data.json
-          git diff --staged --quiet || (git commit -m "Update data $(date -u '+%Y-%m-%d %H:%M UTC')" && git push)
+#!/usr/bin/env python3
+"""Fetch market and macro data, compute statistics, write docs/data.json."""
+import argparse, io, json, os, pathlib, sys, datetime as dt
+import numpy as np, pandas as pd
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "data.json"
+FRED = ["DGS1","DGS2","DGS5","DGS10","DGS20","DGS30","DFII10","T10YIE","BAMLH0A0HYM2","BAMLC0A0CM",
+        "NFCI","M2SL","UNRATE","PCEPILFE","CPIAUCSL","PPIACO","GDPC1","GNP","GDP","SOFR","IORB","EFFR"]
+YF = {"gold":"GC=F","silver":"SI=F","copper":"HG=F","oil":"CL=F","brent":"BZ=F","natgas":"NG=F",
+      "btc":"BTC-USD","eth":"ETH-USD","spx":"^GSPC","nasdaq":"^IXIC","ndx":"^NDX","dow":"^DJI","russell":"^RUT",
+      "rsp":"RSP","vix":"^VIX","move":"^MOVE","dxy":"DX-Y.NYB","eurusd":"EURUSD=X","usdjpy":"JPY=X",
+      "gbpusd":"GBPUSD=X","usdchf":"CHF=X","eurostoxx":"^STOXX50E","dax":"^GDAXI","ftse":"^FTSE",
+      "nikkei":"^N225","hangseng":"^HSI","shanghai":"000001.SS"}
+CORR = ["gold","silver","copper","oil","btc"]
+COT_MARKETS = {"Euro FX":"EURO FX -","British pound":"BRITISH POUND","Japanese yen":"JAPANESE YEN","Swiss franc":"SWISS FRANC",
+               "Canadian dollar":"CANADIAN DOLLAR","Australian dollar":"AUSTRALIAN DOLLAR","NZ dollar":"NZ DOLLAR",
+               "Bitcoin (CME)":"BITCOIN -","E-mini S&P 500":"E-MINI S&P 500 -"}
+
+def log(*a): print(*a, file=sys.stderr, flush=True)
+
+# ---------- loaders ----------
+def fred_live(sid):
+    import requests
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        r = requests.get("https://api.stlouisfed.org/fred/series/observations",
+                         params={"series_id": sid, "
