@@ -1,0 +1,474 @@
+{
+ "updated": "2026-12-17",
+ "banks": {
+  "Fed": {
+   "n": "Federal Reserve (now 4.00–4.25%)",
+   "rows": [
+    [
+     "27 Jan 2027",
+     "82.7%",
+     "17.3%",
+     "0%",
+     "≈4.33%",
+     "CME FedWatch (your screenshot, 17 Dec). Probabilities are cumulative from the current range."
+    ],
+    [
+     "17 Mar 2027",
+     "94.5%",
+     "5.5%",
+     "0%",
+     "≈4.50%",
+     "One hike by then 38.1% (4.25–4.50%); two hikes 56.3% (4.50–4.75%)."
+    ],
+    [
+     "28 Apr 2027",
+     "96.0%",
+     "4.0%",
+     "0%",
+     "≈4.58%",
+     "One hike 29.1%; two 51.3%; three 15.7% (4.75–5.00%)."
+    ],
+    [
+     "9 Jun 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "~4.65%",
+     "Screenshot not provided; implied rate from Trading Economics (16 Dec)."
+    ],
+    [
+     "28 Jul 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Screenshot not provided."
+    ],
+    [
+     "15 Sep 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Screenshot not provided."
+    ],
+    [
+     "17 Nov 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "~4.54%",
+     "FedWatch lists a 17 Nov meeting; Trading Economics implied 4.54%, slightly below June."
+    ]
+   ],
+   "ch": [
+    {
+     "n": "27 Jan",
+     "hike": 82.7,
+     "hold": 17.3,
+     "cut": 0
+    },
+    {
+     "n": "17 Mar",
+     "hike": 94.5,
+     "hold": 5.5,
+     "cut": 0
+    },
+    {
+     "n": "28 Apr",
+     "hike": 96,
+     "hold": 4,
+     "cut": 0
+    }
+   ],
+   "view": "Fed dots (Dec): median 4.625% for end-2027; 17 of 18 participants expect more tightening (9 favour two hikes, 8 three). Hold = chance the rate is still 4.00–4.25% at that date; the expected rate is my calculation from the FedWatch bars. Brokerage views: BofA, Deutsche, JPMorgan, Nomura, UBS and Barclays expect two more hikes (Jan, Mar) to 4.50–4.75%; Morgan Stanley three (Jan, Mar, Apr); Wells Fargo three to 4.75–5.00%; Goldman a final hike in Jan; Macquarie and SocGen one hike.",
+   "tag": "CME FedWatch screenshots (user, 17 Dec) · Reuters, Trading Economics · Estimate (market-implied)"
+  },
+  "ECB": {
+   "n": "European Central Bank (now 2.50%)",
+   "rows": [
+    [
+     "17 Dec 2026 (decided)",
+     "100%",
+     "0%",
+     "0%",
+     "2.75%",
+     "Hiked 25bp to 2.75% (MRO 2.90%, effective 23 Dec); “not pre-committing” to a path."
+    ],
+    [
+     "4 Feb 2027",
+     "22%",
+     "78%",
+     "0%",
+     "2.79%",
+     "Lagarde’s final meeting as president."
+    ],
+    [
+     "18 Mar 2027",
+     "43%",
+     "57%",
+     "0%",
+     "2.90%",
+     "Reuters poll: 38 of 73 economists expect 3.00% in Q1; derivatives ~55%."
+    ],
+    [
+     "29 Apr 2027",
+     "9%",
+     "91%",
+     "0%",
+     "2.93%",
+     ""
+    ],
+    [
+     "10 Jun 2027",
+     "14%",
+     "86%",
+     "0%",
+     "2.96%",
+     ""
+    ],
+    [
+     "22 Jul 2027",
+     "2%",
+     "98%",
+     "0%",
+     "2.96%",
+     "Futures imply ~2.96% by July."
+    ],
+    [
+     "Sep–Dec 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Not retrieved."
+    ]
+   ],
+   "ch": [
+    {
+     "n": "17 Dec",
+     "hike": 100,
+     "hold": 0,
+     "cut": 0
+    },
+    {
+     "n": "4 Feb",
+     "hike": 22,
+     "hold": 78,
+     "cut": 0
+    },
+    {
+     "n": "18 Mar",
+     "hike": 43,
+     "hold": 57,
+     "cut": 0
+    },
+    {
+     "n": "29 Apr",
+     "hike": 9,
+     "hold": 91,
+     "cut": 0
+    },
+    {
+     "n": "10 Jun",
+     "hike": 14,
+     "hold": 86,
+     "cut": 0
+    },
+    {
+     "n": "22 Jul",
+     "hike": 2,
+     "hold": 98,
+     "cut": 0
+    }
+   ],
+   "view": "Deutsche’s Mark Wall expects this to be Lagarde’s last hike and the end of the cycle; the ECB says it is “not pre-committing”. The 2027 odds below were taken on 14 Dec, before the decision. No cuts are priced anywhere in the next year.",
+   "tag": "FinChiefs (Eurex €STR futures) · ~14 Dec; ECB Watch; Reuters poll via Morningstar · Estimate"
+  },
+  "BoE": {
+   "n": "Bank of England (now 4.00%)",
+   "rows": [
+    [
+     "17 Dec 2026 (decided)",
+     "0%",
+     "100%",
+     "0%",
+     "4.00%",
+     "Surprise hold, 5–4 vote (four members wanted 4.25%). Markets had priced a 73–86% chance of a hike."
+    ],
+    [
+     "Feb 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Before the decision (15 Dec) markets priced hikes at the Feb, Mar and Apr meetings. After the 5–4 hold, analysts say a February hike looks all but certain unless conditions change; updated odds not retrieved."
+    ],
+    [
+     "Mar 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "See above."
+    ],
+    [
+     "Apr 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "See above."
+    ],
+    [
+     "Later 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "12-month pricing: +52bp (RateProbability)."
+    ]
+   ],
+   "view": "The hold was a surprise and sterling fell to a two-month low against the euro. Four members voted for a hike, so February is live. Earlier views: Goldman had expected a hold at 4.25% through 2027 (now moot); Deutsche one more hike in Q2 2027.",
+   "tag": "FinancialMarkets, FXBrokerTrust, House of Commons Library, 17 Dec; RateProbability, Tradingpedia · 15–16 Dec · Estimate"
+  },
+  "BoJ": {
+   "n": "Bank of Japan (now 1.25%)",
+   "rows": [
+    [
+     "17–18 Dec 2026",
+     "99.2%",
+     "0.8%",
+     "0%",
+     "1.50%",
+     "Decision announced 18 Dec."
+    ],
+    [
+     "21 Jan 2027",
+     "11.2%",
+     "88.8%",
+     "0%",
+     "1.53%",
+     ""
+    ],
+    [
+     "17 Mar 2027",
+     "50.0%",
+     "50.0%",
+     "0%",
+     "1.65%",
+     "About 1.6 hikes priced cumulatively by March."
+    ],
+    [
+     "27 Apr 2027",
+     "35.2%",
+     "64.8%",
+     "0%",
+     "1.74%",
+     ""
+    ],
+    [
+     "10 Jun 2027",
+     "28.8%",
+     "71.2%",
+     "0%",
+     "1.81%",
+     ""
+    ],
+    [
+     "21 Jul 2027",
+     "20.4%",
+     "79.6%",
+     "0%",
+     "1.86%",
+     ""
+    ],
+    [
+     "21 Sep 2027",
+     "9.2%",
+     "90.8%",
+     "0%",
+     "1.89%",
+     ""
+    ],
+    [
+     "28 Oct 2027",
+     "1.2%",
+     "98.8%",
+     "0%",
+     "1.89%",
+     "Path flattens near 1.89%, +64bp vs today."
+    ]
+   ],
+   "ch": [
+    {
+     "n": "17 Dec",
+     "hike": 99.2,
+     "hold": 0.8,
+     "cut": 0
+    },
+    {
+     "n": "21 Jan",
+     "hike": 11.2,
+     "hold": 88.8,
+     "cut": 0
+    },
+    {
+     "n": "17 Mar",
+     "hike": 50,
+     "hold": 50,
+     "cut": 0
+    },
+    {
+     "n": "27 Apr",
+     "hike": 35.2,
+     "hold": 64.8,
+     "cut": 0
+    },
+    {
+     "n": "10 Jun",
+     "hike": 28.8,
+     "hold": 71.2,
+     "cut": 0
+    },
+    {
+     "n": "21 Jul",
+     "hike": 20.4,
+     "hold": 79.6,
+     "cut": 0
+    },
+    {
+     "n": "21 Sep",
+     "hike": 9.2,
+     "hold": 90.8,
+     "cut": 0
+    },
+    {
+     "n": "28 Oct",
+     "hike": 1.2,
+     "hold": 98.8,
+     "cut": 0
+    }
+   ],
+   "view": "Markets expect a hike in December, roughly even odds in March, then a slower path ending near 1.9%. The implied path sits above its level one and three weeks ago. Hold = 100% minus hike odds (no cuts shown).",
+   "tag": "RateProbability screenshot (user, 17 Dec; OIS-based, updated 3x daily) · Estimate"
+  },
+  "SNB": {
+   "n": "Swiss National Bank (now 0.00%)",
+   "rows": [
+    [
+     "Mar 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "0.00%",
+     "Held at 0.00% on 10 Dec; hold bias (baseline)."
+    ],
+    [
+     "Jun 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Not retrieved."
+    ],
+    [
+     "Sep 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Not retrieved."
+    ],
+    [
+     "Dec 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Not retrieved."
+    ]
+   ],
+   "view": "SNB meeting-level odds sit behind a paid tier at RateProbability; paste them in if you have access.",
+   "tag": "Morningstar (10 Dec hold) · Estimate"
+  },
+  "RBA": {
+   "n": "Reserve Bank of Australia (now 4.85%)",
+   "rows": [
+    [
+     "8–9 Feb 2027",
+     "0%",
+     "90%",
+     "10%",
+     "4.85%",
+     "Hold 90.4%, cut 9.6% (RateProbability)."
+    ],
+    [
+     "Later 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "12-month pricing: −56bp, so cuts are priced during 2027. This differs from the baseline’s “restrictive pause”."
+    ]
+   ],
+   "view": "The only major bank in this list with cuts priced inside a year.",
+   "tag": "RateProbability · ~16–17 Dec · Estimate"
+  },
+  "BoC": {
+   "n": "Bank of Canada (now 2.75%)",
+   "rows": [
+    [
+     "27 Jan 2027",
+     "12%",
+     "88%",
+     "0%",
+     "2.75%",
+     "12-month pricing: +32bp (another hike priced within a year)."
+    ],
+    [
+     "Later 2027",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Unavailable",
+     "Not retrieved."
+    ]
+   ],
+   "view": "RBNZ: Unavailable (paid tier). PBOC: administered rates, so no market-implied odds.",
+   "tag": "RateProbability · ~16–17 Dec · Estimate"
+  }
+ },
+ "next_meeting_chart": [
+  {
+   "n": "ECB 4 Feb",
+   "hike": 22,
+   "hold": 78,
+   "cut": 0
+  },
+  {
+   "n": "BoJ 18 Dec",
+   "hike": 99.2,
+   "hold": 0.8,
+   "cut": 0
+  },
+  {
+   "n": "Fed 27 Jan",
+   "hike": 82.7,
+   "hold": 17.3,
+   "cut": 0
+  },
+  {
+   "n": "BoC 27 Jan",
+   "hike": 12,
+   "hold": 88,
+   "cut": 0
+  },
+  {
+   "n": "RBA 8–9 Feb",
+   "hike": 0,
+   "hold": 90.4,
+   "cut": 9.6
+  }
+ ]
+}

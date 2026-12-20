@@ -1,0 +1,421 @@
+{
+ "updated": "2026-12-17",
+ "plain_english": {
+  "macro": [
+   "US output is strong (Q3 GDP +4.3%) but hiring has stalled: November payrolls fell 6k.",
+   "Central banks are still raising rates because core inflation (core PCE 3.3%) has not cooled enough. The Fed and the ECB have hiked (ECB to 2.75% on 17 Dec); the BoE held; the BoJ is expected to hike on 18 Dec.",
+   "Money is expensive: the US 10Y real yield is 2.77% and junk-bond spreads are widening. Public debt is very high in Japan (204% of GDP), the US (126%) and the UK (104%).",
+   "The UK is the weak spot in Europe: unemployment is 4.7% and inflation came in softer than expected at 3.6%, The Bank of England surprised markets on 17 Dec by holding at 4.00% in a 5–4 vote.",
+   "Markets price another Fed hike in January (~82%) and probably March; the ECB hiked on 17 Dec, with March close to a coin flip; the BoJ is priced for a hike on 18 Dec; the BoE hold makes February a live decision."
+  ],
+  "commodities": [
+   "Copper (a growth signal) and Bitcoin (a liquidity signal) are both near multi-year lows: markets expect slower growth.",
+   "Gold has bounced, but a strong dollar (DXY 105.9) and high real yields limit it.",
+   "Oil fell to about $77 after a 6% one-day drop, which would ease inflation if it lasts.",
+   "Over the past year gold is down 16%, silver 41% and copper 7%, while oil is up 36%, though oil is 31% below its April peak."
+  ],
+  "sectors": [
+   "Energy is the clear winner of the year (+39.75%).",
+   "Tech is the biggest sector (34.6% of the S&P 500) and looks cheap versus history, but its momentum is weak.",
+   "Banks are under stress after a record losing streak; defensive sectors are the safer part of the market."
+  ],
+  "equities": [
+   "The big US indices are roughly flat for the year, and small caps are doing best (+4.2%).",
+   "Company earnings are still growing fast (about +29% expected for Q4), so shares look cheaper than a year ago.",
+   "The worry is interest rates and AI spending, not current profits. The next tests are the Fed and Q4 earnings."
+  ]
+ },
+ "narrative": [
+  {
+   "title": "1 · The regime in one paragraph",
+   "text": "The global economy is in the late stage of a tightening cycle driven by an energy-supply shock rather than by overheating demand. Output is still strong: US real GDP grew 4.3% annualised in Q3 (+2.3% y/y) and the Fed lifted its 2026 forecast to 2.9%. But hiring has stopped: November payrolls fell 6k against a consensus of roughly +86–90k, and September–October were revised down by 78k. Headline inflation is no longer accelerating (CPI 3.73% y/y from 4.08%, −0.08% m/m), yet core PCE is still firming (3.26% from 3.14%), and central banks are hiking anyway. That is a policy-error setup: authorities are defending credibility against a second inflation wave just as jobs, equities and speculative assets roll over."
+  },
+  {
+   "title": "2 · Central banks: synchronized hikes, divergent risks",
+   "text": "The Fed raised 25bp to 4.00–4.25% on 9 December (12–0) and its median projection shows 4.6% for 2027, i.e. two more hikes. The ECB hiked to 2.75% on 17 December, as every economist expected, and said it is “not pre-committing” to a path; it now sees inflation above target until 2029. The BoE surprised by holding at 4.00% in a 5–4 vote (four members wanted 4.25%), so February is a live decision. The BoJ (1.25%) is expected to hike to 1.50% on Friday 18 December. With these outcomes known, guidance matters more than the moves: markets want to know whether this is the peak. The SNB (0.00%, baseline, unverified) is the outlier. Policy rates are rising while the labour data weakens, which is why the debate has shifted from inflation to whether the cycle ends in a slowdown."
+  },
+  {
+   "title": "3 · Rates, real yields and credit: tight policy, not an inflation scare",
+   "text": "On 15 December the curve read 2Y 4.67%, 5Y 4.66%, 10Y 4.84%, 20Y 5.27%, 30Y 5.24%, with 2s10s at +17bp and 10s30s at +40bp. Yields fell over the past month (10Y −31bp) but are still higher than a year ago (+66bp). Almost all of that annual rise is real yield (about +84bp, now 2.77%), while the 10Y breakeven fell about 14bp to 2.09%. Markets are therefore pricing restrictive policy, not an inflation panic. Broad financial conditions have not tightened: the NFCI is −0.433 (looser than average, vs −0.512 a year ago) and M2 is up 5.9% y/y. Underneath, credit is repricing: HY option-adjusted spreads are 3.91% (+68bp in a month, +100bp y/y) and IG 1.03% (+14bp), while bank ETFs just logged a record 11-session losing streak. This is early differentiation, not systemic stress, but the speed is the warning. Bond volatility agrees: the MOVE index is 92.6, above its 200-day average (82.5) and its 2010–26 average (~80), but far below the 2020 (164) and 2023 (183) stress peaks."
+  },
+  {
+   "title": "4 · Real and digital assets: the growth-sensitive complex is already rolling over",
+   "text": "Copper closed at $5.293/lb on 16 December, a one-year low and 23% below its September peak. Gold ($3,639 on 16 Dec) is 32% below its January peak and 16% lower for the year, and silver is down 41%; they are capped by a strong dollar (DXY above 106, the highest since March 2025) and 2.77% real yields. WTI at $78 is still 36% higher for the year but 31% below its April peak and 25% below end-October, so the energy impulse behind the inflation story is fading. Bitcoin crashed about 27% in three days (3–5 Dec), hit an intraday low near $40,900 and trades around $44,000–46,000, heading for the worst month since 2022. The copper/gold ratio (1.455) is up on the year because gold fell more, but it is 12.5% below its October peak, a growth-fear signal. Assets that depend on growth and liquidity are discounting a slowdown ahead of the macro data; the exception is the dollar."
+  },
+  {
+   "title": "5 · Equities and sectors: a de-rating driven by earnings, not collapsing prices",
+   "text": "The S&P 500 closed at 6,893 on 15 December (+0.7% YTD). The Dow and Nasdaq Composite are now negative for the year, the Russell 2000 is +4.2%, and the VIX is 25.4 after the worst start to a December since 2018. Breadth is deteriorating: the equal-weight S&P is below its 200-day average and the Nasdaq-100 is close to a death cross. Yet valuation tells a different story from the headlines. The forward P/E fell from 22.0x at the start of the year to 17.5x, below the 5-year (19.7x) and 10-year (19.1x) averages, mainly because forward EPS rose about 34%. Q4 earnings growth is estimated at +29.4% and calendar-2026 at +34.4%. On forward earnings the equity risk premium is still positive but thin, about +0.9pp (computed). Leadership is narrow and defensive: Energy is +39.75% YTD at 11.7x forward earnings, Communication Services is −5.73%, and IT (34.6% of the index) trades at 17.3x vs a 25-year average of 20.0x while Nvidia’s delayed filing exposes AI-capex doubts. The equity problem is the discount rate and positioning, not current earnings."
+  },
+  {
+   "title": "6 · Where the data contradicts the earlier narrative",
+   "text": "(a) The 10Y real yield is 2.77%, not 2.95%. (b) Headline CPI is cooling and fell month-on-month in November. (c) Financial conditions are still looser than average, so “liquidity is draining” overstated the case. (d) Copper is weak, not resilient, which also undermines the earlier CPER/GLD “risk-on” read. (e) The equity risk premium is positive on forward numbers; the negative reading used trailing earnings. (f) S&P YTD is +0.7%, not +3.2%, and Energy is +39.75%, not ~28%. (g) The BoJ decision is announced on 18 December (the meeting runs 17–18), not 17 December. Several baseline items remain unverified (Brent, silver, ETH, USD/JPY 161.8, EUR/USD, Swiss and Japanese macro figures) and are tagged as such."
+  },
+  {
+   "title": "7 · Scenarios and what would change the view",
+   "text": "<b>Base (late-cycle chop):</b> Fed hikes toward ~4.6%, payrolls stay weak, headline inflation drifts lower, equities range-bound with downside skew and leadership stays defensive. <b>Upside:</b> payrolls rebound above +100k while headline CPI keeps falling, so the Fed pauses; 10Y real yield moves below ~2.5%, the S&P reclaims 7,000 and the Nasdaq-100 holds its 200-day average. <b>Downside:</b> HY spreads break above ~5%, AI-capex earnings disappoint, or the Fed hikes into rising unemployment (above ~4.5%); this is the recession path where long duration and gold work, and cyclicals, credit and crypto fail. Data not available here that would sharpen this: 1Y yield, consensus for the releases, CFTC positioning, ETF flows and breadth statistics."
+  }
+ ],
+ "bullish": [
+  {
+   "title": "Short-duration Treasuries and TIPS (carry)",
+   "confidence": "Medium",
+   "horizon": "3–12M",
+   "evidence": "2Y 4.67% vs CPI 3.73% gives a positive real front-end yield; 10Y TIPS pays 2.77% real; breakevens are low (2.09%), so inflation protection is cheap.",
+   "expression": "SGOV/SHY, TIP/SCHP (examples)",
+   "invalidation": "Fed signals well over two hikes in 2027, or breakevens spike with core PCE above 3.5%."
+  },
+  {
+   "title": "Energy equities (selective overweight)",
+   "confidence": "Medium",
+   "horizon": "3–6M",
+   "evidence": "+39.75% YTD yet only 11.7x forward vs 13.9x 25-year average; earnings-driven leadership while the supply shock persists.",
+   "expression": "XLE/XOP (examples); size down after the −6% oil day",
+   "invalidation": "Brent below ~$70 or a ceasefire; WTI keeps falling after $77."
+  },
+  {
+   "title": "Gold on a real-yield peak (staged entry)",
+   "confidence": "Low–Medium",
+   "horizon": "6–12M",
+   "evidence": "Real yields have eased from 2.91% to 2.77% in a month; gold bounced off 15-month lows; the downside scenario favours it.",
+   "expression": "Scale in via GLD or physical; do not chase",
+   "invalidation": "10Y real yield above ~3.0% or DXY breaking higher."
+  },
+  {
+   "title": "Quality defensives (Staples, Health Care)",
+   "confidence": "Low",
+   "horizon": "3–12M",
+   "evidence": "Late-cycle map favours them and payrolls are stalling; sector valuation and flow data are unavailable, so conviction is low.",
+   "expression": "XLP/XLV (examples)",
+   "invalidation": "Rapid payroll rebound and a rotation back to cyclicals."
+  },
+  {
+   "title": "Technology re-entry (conditional)",
+   "confidence": "Low",
+   "horizon": "6–12M",
+   "evidence": "IT forward P/E 17.3x vs 20.0x average, the cheapest since 2020, with forward earnings still rising.",
+   "expression": "Only after S&P reclaims 7,000 and Nasdaq-100 holds its 200-day average",
+   "invalidation": "Further earnings downgrades or a death cross confirmed."
+  },
+  {
+   "title": "Cash and optionality",
+   "confidence": "Medium",
+   "horizon": "Now",
+   "evidence": "Positive real front-end yield and rising volatility (VIX 25.4) make waiting paid.",
+   "expression": "Hold dry powder for credit or equity dislocations",
+   "invalidation": "Not applicable."
+  },
+  {
+   "title": "Event idea: JPY on a BoJ hike (unverified inputs)",
+   "confidence": "Low",
+   "horizon": "Days",
+   "evidence": "BoJ expected to hike to 1.50% on 18 Dec; USD/JPY 161.8 is from the unverified baseline.",
+   "expression": "Defined-risk only; verify USD/JPY first",
+   "invalidation": "BoJ holds without guidance or no MoF pushback."
+  }
+ ],
+ "bearish": [
+  {
+   "title": "High-yield credit (up in quality)",
+   "confidence": "Medium",
+   "horizon": "3–6M",
+   "evidence": "HY OAS 3.91%, +68bp in a month and +100bp y/y, still far from stress levels, so little compensation for the momentum.",
+   "expression": "Underweight HYG/JNK vs LQD (examples)",
+   "invalidation": "HY OAS retraces below ~3.3% or a Fed pause."
+  },
+  {
+   "title": "Long-duration nominal bonds (20–30Y)",
+   "confidence": "Low–Medium",
+   "horizon": "3–12M",
+   "evidence": "30Y at 5.24% with a 10s30s spread of +40bp; deficits ~6% of GDP (baseline, unverified). Counter: yields fell 31bp in a month and breakevens are low.",
+   "expression": "Prefer 2–5Y over 20–30Y",
+   "invalidation": "Negative payrolls again with 10Y real yield below ~2.5%: duration would rally."
+  },
+  {
+   "title": "Copper and cyclical commodities",
+   "confidence": "Medium",
+   "horizon": "3–6M",
+   "evidence": "Copper at a 12-month low with a death cross; growth proxy flashing slowdown; USD at a 21-month high.",
+   "expression": "Underweight COPX/CPER (examples); avoid catching the bottom",
+   "invalidation": "Copper reclaims its 200-day average and industrial data rebound."
+  },
+  {
+   "title": "Crypto and leveraged proxies",
+   "confidence": "Medium",
+   "horizon": "3–6M",
+   "evidence": "BTC at its lowest close since Feb 2024, worst month since 2022; liquidity contracting; treasury-company leverage is a weak link (baseline).",
+   "expression": "Avoid leverage; no exposure until liquidity turns",
+   "invalidation": "Fed pause with a falling dollar and sustained ETF inflows (flow data unavailable)."
+  },
+  {
+   "title": "Financials and regional banks",
+   "confidence": "Low–Medium",
+   "horizon": "3–6M",
+   "evidence": "Bank ETFs fell a record 11 straight sessions; HY spreads widening; the curve is flat-to-modestly steep.",
+   "expression": "Underweight XLF/KRE (examples)",
+   "invalidation": "Credit spreads retrace and bank ETFs reclaim their 50-day averages."
+  },
+  {
+   "title": "Momentum-driven AI hardware (tactical)",
+   "confidence": "Low–Medium",
+   "horizon": "1–3M",
+   "evidence": "Nvidia −5.7% on a delayed filing, Nasdaq-100 near a death cross, IT is 34.6% of the index. This is a momentum call, not a valuation call: IT is cheap.",
+   "expression": "Reduce crowded mega-cap exposure; keep quality software",
+   "invalidation": "S&P above 7,000 with Nasdaq-100 above its 200-day average."
+  },
+  {
+   "title": "Rate-sensitive consumer and property",
+   "confidence": "Low–Medium",
+   "horizon": "3–12M",
+   "evidence": "Stalled payrolls and high financing costs; mortgage and CRE figures come from the unverified baseline.",
+   "expression": "Underweight XLY/XLRE (examples)",
+   "invalidation": "Sharp fall in the 10Y toward 4.0% with payrolls recovering."
+  }
+ ],
+ "conviction": [
+  {
+   "item": "Region · United States",
+   "stance": "Neutral",
+   "confidence": "Medium",
+   "rationale": "Best real rate and USD tailwind, but stalled hiring and equity stress.",
+   "trigger": "Upgrade: S&P above 7,000 with breadth."
+  },
+  {
+   "item": "Region · Eurozone",
+   "stance": "Underweight",
+   "confidence": "Medium",
+   "rationale": "Negative real rate, energy-import drag, French fiscal risk.",
+   "trigger": "Upgrade: hawkish ECB guidance plus tighter OAT spreads."
+  },
+  {
+   "item": "Region · Japan",
+   "stance": "Underweight",
+   "confidence": "Low",
+   "rationale": "Contraction, huge debt, intervention risk above USD/JPY 161.50 (baseline).",
+   "trigger": "Data gaps limit conviction."
+  },
+  {
+   "item": "Region · United Kingdom",
+   "stance": "Underweight",
+   "confidence": "Medium",
+   "rationale": "Rising unemployment, flat payrolls, thin fiscal headroom; BoE held on a 5–4 vote and a February hike is debated.",
+   "trigger": "Upgrade: gilts calm and the BoE signals a pause."
+  },
+  {
+   "item": "Region · Switzerland",
+   "stance": "Neutral",
+   "confidence": "Medium",
+   "rationale": "Low-beta, strong CHF, fiscally clean.",
+   "trigger": "Hedge, not growth."
+  },
+  {
+   "item": "Region · Emerging markets",
+   "stance": "Underweight",
+   "confidence": "Low",
+   "rationale": "Strong USD squeezes dollar-debt importers.",
+   "trigger": "Data not retrieved; thesis-based."
+  },
+  {
+   "item": "Asset · Equities",
+   "stance": "Neutral",
+   "confidence": "Low",
+   "rationale": "Earnings strong, momentum and macro weak.",
+   "trigger": "See Module 4."
+  },
+  {
+   "item": "Asset · Sovereign bonds",
+   "stance": "Neutral (short duration)",
+   "confidence": "Medium",
+   "rationale": "Front end yields ~4.7%; long-end term premium risk.",
+   "trigger": "Prefer 0–3Y and TIPS."
+  },
+  {
+   "item": "Asset · Credit",
+   "stance": "Underweight",
+   "confidence": "Medium",
+   "rationale": "HY OAS 3.91% (+68bp in 1M, +100bp y/y), IG 1.03%: spreads still tight but widening fast.",
+   "trigger": "Upgrade if HY OAS retraces below ~3.3%; stress above ~5%."
+  },
+  {
+   "item": "Asset · Commodities",
+   "stance": "Neutral",
+   "confidence": "Low",
+   "rationale": "Energy up, copper down.",
+   "trigger": "Selective energy only."
+  },
+  {
+   "item": "Asset · Gold",
+   "stance": "Neutral",
+   "confidence": "Low",
+   "rationale": "Bounced off lows; real yields restrictive.",
+   "trigger": "Accumulate on a real-yield peak."
+  },
+  {
+   "item": "Asset · Crypto",
+   "stance": "Underweight",
+   "confidence": "Medium",
+   "rationale": "BTC at lowest since Feb 2024; liquidity contracting.",
+   "trigger": "Liquidity trigger needed."
+  },
+  {
+   "item": "Asset · Cash",
+   "stance": "Overweight",
+   "confidence": "Medium",
+   "rationale": "Positive real rate in the US; optionality.",
+   "trigger": "Funds opportunities."
+  },
+  {
+   "item": "Sector · Energy",
+   "stance": "Overweight",
+   "confidence": "Medium",
+   "rationale": "Rank 1 of 11.",
+   "trigger": "Brent <$70 invalidates."
+  },
+  {
+   "item": "Sector · Consumer Staples",
+   "stance": "Overweight",
+   "confidence": "Low",
+   "rationale": "Rank 2.",
+   "trigger": "Needs flow data."
+  },
+  {
+   "item": "Sector · Health Care",
+   "stance": "Overweight",
+   "confidence": "Low",
+   "rationale": "Rank 3.",
+   "trigger": "Crowding risk."
+  },
+  {
+   "item": "Sector · Financials",
+   "stance": "Underweight",
+   "confidence": "Low",
+   "rationale": "Bank ETFs in a bear market.",
+   "trigger": ""
+  },
+  {
+   "item": "Sector · Consumer Discretionary",
+   "stance": "Underweight",
+   "confidence": "Low",
+   "rationale": "Consumer squeeze.",
+   "trigger": ""
+  },
+  {
+   "item": "Sector · Real Estate",
+   "stance": "Underweight",
+   "confidence": "Medium",
+   "rationale": "Rate and refinancing pressure.",
+   "trigger": ""
+  }
+ ],
+ "sectors": [
+  {
+   "sector": "Information Technology",
+   "badge": "▼ Moderate Headwind",
+   "weight": "34.6%",
+   "ytd": "Unavailable",
+   "fwd_pe": "17.3x (5 Nov)",
+   "interpretation": "Long-duration cash flows meet 4.8% yields and AI capex-ROI doubts (Nvidia delayed a filing; Nasdaq-100 near a death cross). Forward P/E 17.3x vs a 25Y average of 20.0x is the cheapest since 2020, so it is a value-trap-versus-opportunity debate.",
+   "implication": "Neutral: wait for the 10Y below ~4.5% or earnings confirmation. Industry groups: Semiconductors & Equipment; Software & Services; Technology Hardware & Equipment.",
+   "source": "S&P DJI 27 Nov (weight), FactSet 5 Nov (P/E), Actual"
+  },
+  {
+   "sector": "Financials",
+   "badge": "▼ Moderate Headwind",
+   "weight": "12.8%",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Bank ETFs fell a record 11 straight sessions into a bear market (14 Dec); a flat 2s10s (+13bp) limits NII gains while credit quality is on watch.",
+   "implication": "Underweight until credit stress clarifies. Groups: Banks; Financial Services; Insurance.",
+   "source": "S&P DJI 27 Nov; TheStreet 14 Dec, Actual"
+  },
+  {
+   "sector": "Health Care",
+   "badge": "● Neutral",
+   "weight": "10.7%",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Defensive earnings, but crowding is flagged only by the unverified baseline (33.4x trailing).",
+   "implication": "Neutral-to-overweight as a defensive hedge. Groups: Pharma, Biotech & Life Sciences; Health Care Equipment & Services.",
+   "source": "S&P DJI 27 Nov, Actual"
+  },
+  {
+   "sector": "Consumer Discretionary",
+   "badge": "▼ Moderate Headwind",
+   "weight": "Unavailable",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Fuel costs, high mortgage and auto-loan rates and stalled payrolls squeeze demand (baseline-supported).",
+   "implication": "Underweight. Groups: Automobiles & Components; Consumer Durables; Consumer Services; Retailing.",
+   "source": "Judgement"
+  },
+  {
+   "sector": "Communication Services",
+   "badge": "● Neutral",
+   "weight": "Unavailable",
+   "ytd": "−5.73% (XLC, 9 Dec)",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Last of 11 sectors YTD; ad-driven and AI-exposed names are volatile.",
+   "implication": "Neutral. Groups: Media & Entertainment; Telecommunication Services.",
+   "source": "InsiderFinance 9 Dec, Actual"
+  },
+  {
+   "sector": "Industrials",
+   "badge": "● Neutral",
+   "weight": "Unavailable",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Defense and shipping strong; machinery faces input costs (baseline).",
+   "implication": "Neutral, selective. Groups: Capital Goods; Commercial & Professional Services; Transportation.",
+   "source": "Judgement"
+  },
+  {
+   "sector": "Consumer Staples",
+   "badge": "▲ Moderate Tailwind",
+   "weight": "Unavailable",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Pricing power and defensive demand in a slowdown with inflation near 3.8%.",
+   "implication": "Modest overweight. Groups: Consumer Staples Distribution; Food, Beverage & Tobacco; Household & Personal Products.",
+   "source": "Judgement"
+  },
+  {
+   "sector": "Energy",
+   "badge": "▲▲ Strong Tailwind",
+   "weight": "Unavailable",
+   "ytd": "+39.75% (XLE, 9 Dec)",
+   "fwd_pe": "11.7x vs 13.9x 25Y avg (5 Nov)",
+   "interpretation": "Best sector YTD against a supply shock, yet it fell in November and WTI dropped to ~$77 by 14 Dec. Cheap on forward earnings.",
+   "implication": "Overweight, but momentum depends on Brent holding. Groups: Energy Equipment & Services; Oil, Gas & Consumable Fuels.",
+   "source": "InsiderFinance 9 Dec; FactSet 5 Nov, Actual"
+  },
+  {
+   "sector": "Materials",
+   "badge": "● Neutral",
+   "weight": "Unavailable",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Copper at a 12-month low with a death cross offsets inflation-hedge demand.",
+   "implication": "Neutral. Groups: Chemicals; Construction Materials; Containers & Packaging; Metals & Mining.",
+   "source": "TheStreet 14 Dec"
+  },
+  {
+   "sector": "Real Estate",
+   "badge": "▼▼ Strong Headwind",
+   "weight": "Unavailable",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Rate-sensitive, ~7% mortgage rates (baseline) and a CRE refinancing wall.",
+   "implication": "Underweight. Groups: Equity REITs; Real Estate Management & Development.",
+   "source": "Judgement"
+  },
+  {
+   "sector": "Utilities",
+   "badge": "● Neutral",
+   "weight": "Unavailable",
+   "ytd": "Unavailable",
+   "fwd_pe": "Unavailable",
+   "interpretation": "Defensive demand offset by bond-proxy pressure from a ~4.8% 10Y.",
+   "implication": "Neutral. Groups: Electric; Gas; Water; Independent Power & Renewables.",
+   "source": "Judgement"
+  }
+ ]
+}
