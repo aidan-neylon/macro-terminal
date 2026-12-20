@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch market and macro data, compute statistics, write docs/data.json.
-
-Live mode (GitHub Actions):   python scripts/update_data.py
-Offline test (local CSVs):    python scripts/update_data.py --offline /path/to/csv/folder
-If one source fails, its previous values are kept and marked stale, so the site never breaks.
-"""
+"""Fetch market and macro data, compute statistics, write docs/data.json."""
 import argparse, io, json, pathlib, sys, datetime as dt
 import numpy as np, pandas as pd
 
@@ -22,12 +17,12 @@ COT_MARKETS = {"Euro FX":"EURO FX -","British pound":"BRITISH POUND","Japanese y
                "Canadian dollar":"CANADIAN DOLLAR","Australian dollar":"AUSTRALIAN DOLLAR","NZ dollar":"NZ DOLLAR",
                "Bitcoin (CME)":"BITCOIN -","E-mini S&P 500":"E-MINI S&P 500 -"}
 
-def log(*a): print(*a, file=sys.stderr)
+def log(*a): print(*a, file=sys.stderr, flush=True)
 
 # ---------- loaders ----------
 def fred_live(sid):
     import requests
-    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, timeout=60,
+    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, timeout=(5, 15),
                      headers={"User-Agent": "Mozilla/5.0 macro-terminal"})
     r.raise_for_status()
     return parse_fred(io.StringIO(r.text))
@@ -40,14 +35,16 @@ def parse_fred(buf):
 def yf_live(tickers):
     import yfinance as yf
     out = {}
+    log(f"Fetching {len(tickers)} Yahoo Finance tickers...")
     for k, t in tickers.items():
         try:
-            h = yf.Ticker(t).history(start="2019-12-01", auto_adjust=False)
+            h = yf.Ticker(t).history(start="2019-12-01", auto_adjust=False, timeout=15)
             if len(h):
                 h.index = pd.to_datetime(h.index).tz_localize(None).normalize()
                 out[k] = h[["Open","High","Low","Close"]].dropna()
         except Exception as e:
             log("yfinance failed", k, t, e)
+    log(f"Yahoo Finance done: {len(out)}/{len(tickers)} ok")
     return out
 
 def offline_loaders(folder):
@@ -98,91 +95,143 @@ def asset_stats(df, crypto=False):
     y1 = c[d - pd.Timedelta(days=365):]
     r = np.log(c).diff().dropna()
     return {"last": r2(last, 3), "date": d.strftime("%Y-%m-%d"),
-            "d1": pct(float(c.iloc[-2])), "w1": pct(ago(c, 7)), "m1": pct(ago(c, 30)), "m3": pct(ago(c, 91)),
+            "d1": pct(float(c.iloc[-2])) if len(c) >= 2 else None, "w1": pct(ago(c, 7)), "m1": pct(ago(c, 30)), "m3": pct(ago(c, 91)),
             "ytd": pct(ybase), "y1": pct(ago(c, 365)), "since2020": pct(float(c.iloc[0])) if c.index[0] <= pd.Timestamp("2020-01-31") else None,
             "hi52": r2(y1.max(), 3), "hi52_date": y1.idxmax().strftime("%Y-%m-%d"), "lo52": r2(y1.min(), 3),
             "from_hi": r2((last / float(y1.max()) - 1) * 100, 1),
-            "vol30": r2(r.tail(30).std() * np.sqrt(365 if crypto else 252) * 100, 1), "ma50": r2(c.tail(50).mean(), 3) if len(c) >= 50 else None, "ma200": r2(c.tail(200).mean(), 3) if len(c) >= 200 else None}
+            "vol30": r2(r.tail(30).std() * np.sqrt(365 if crypto else 252) * 100, 1) if len(r) >= 2 else None,
+            "ma50": r2(c.tail(50).mean(), 3) if len(c) >= 50 else None, "ma200": r2(c.tail(200).mean(), 3) if len(c) >= 200 else None}
 
 def thin(frame, step=5):
-    f = frame.iloc[::-1].iloc[::step].iloc[::-1]
-    return f
+    return frame.iloc[::-1].iloc[::step].iloc[::-1]
+
+def fail_status(old_status, key, err):
+    prev = old_status.get(key) if isinstance(old_status.get(key), dict) else {}
+    st = {"ok": False, "stale": True, "error": str(err)[:80]}
+    if prev.get("obs"): st["obs"] = prev["obs"]
+    return st
 
 def build(fred_fn, price_fn, old):
     out = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "status": {}}
     old = old or {}
+    old_status = old.get("status", {})
+    old_fred = old.get("fred", {})
+    old_assets = old.get("assets", {})
+
     # FRED
+    log(f"Fetching {len(FRED)} FRED series...")
     F = {}
+    out["fred"] = {}
     for sid in FRED:
-        try: F[sid] = fred_fn(sid); out["status"][sid] = {"ok": True, "obs": F[sid].index[-1].strftime("%Y-%m-%d")}
+        try:
+            F[sid] = fred_fn(sid)
+            out["fred"][sid] = chg(F[sid])
+            out["status"][sid] = {"ok": True, "obs": F[sid].index[-1].strftime("%Y-%m-%d")}
         except Exception as e:
-            log("FRED failed", sid, e); out["status"][sid] = {"ok": False, "error": str(e)[:80]}
-    out["fred"] = {k: chg(v) for k, v in F.items()}
+            log("FRED failed", sid, e)
+            out["status"][sid] = fail_status(old_status, sid, e)
+            if sid in old_fred:
+                out["fred"][sid] = old_fred[sid]
+    log(f"FRED done: {len(F)}/{len(FRED)} ok")
+
     def yoy(s, n=12): return r2((s.iloc[-1] / s.iloc[-1 - n] - 1) * 100, 2) if s is not None and len(s) > n else None
     def mom(s): return r2((s.iloc[-1] / s.iloc[-2] - 1) * 100, 2) if len(s) > 1 else None
-    def saar(s): return r2(((s.iloc[-1] / s.iloc[-2]) ** 4 - 1) * 100, 2)
-    m = {}
-    if "GDPC1" in F: m.update(gdp_qoq_saar=saar(F["GDPC1"]), gdp_prev_saar=r2(((F["GDPC1"].iloc[-2] / F["GDPC1"].iloc[-3]) ** 4 - 1) * 100, 2), gdp_yoy=yoy(F["GDPC1"], 4), gdp_date=F["GDPC1"].index[-1].strftime("%Y-%m-%d"))
+    def saar(s): return r2(((s.iloc[-1] / s.iloc[-2]) ** 4 - 1) * 100, 2) if len(s) > 1 else None
+
+    m = dict(old.get("macro", {}))
+    if "GDPC1" in F and len(F["GDPC1"]) >= 3:
+        m.update(gdp_qoq_saar=saar(F["GDPC1"]), gdp_prev_saar=r2(((F["GDPC1"].iloc[-2] / F["GDPC1"].iloc[-3]) ** 4 - 1) * 100, 2), gdp_yoy=yoy(F["GDPC1"], 4), gdp_date=F["GDPC1"].index[-1].strftime("%Y-%m-%d"))
     if "GNP" in F: m.update(gnp_yoy=yoy(F["GNP"], 4), gnp_qoq=mom(F["GNP"]))
-    if "CPIAUCSL" in F: m.update(cpi_yoy=yoy(F["CPIAUCSL"]), cpi_mom=mom(F["CPIAUCSL"]), cpi_yoy_prev=r2((F["CPIAUCSL"].iloc[-2] / F["CPIAUCSL"].iloc[-14] - 1) * 100, 2), cpi_date=F["CPIAUCSL"].index[-1].strftime("%Y-%m-%d"))
-    if "PCEPILFE" in F: m.update(core_pce_yoy=yoy(F["PCEPILFE"]), core_pce_mom=mom(F["PCEPILFE"]), core_pce_yoy_prev=r2((F["PCEPILFE"].iloc[-2] / F["PCEPILFE"].iloc[-14] - 1) * 100, 2))
+    if "CPIAUCSL" in F and len(F["CPIAUCSL"]) >= 14:
+        m.update(cpi_yoy=yoy(F["CPIAUCSL"]), cpi_mom=mom(F["CPIAUCSL"]), cpi_yoy_prev=r2((F["CPIAUCSL"].iloc[-2] / F["CPIAUCSL"].iloc[-14] - 1) * 100, 2), cpi_date=F["CPIAUCSL"].index[-1].strftime("%Y-%m-%d"))
+    if "PCEPILFE" in F and len(F["PCEPILFE"]) >= 14:
+        m.update(core_pce_yoy=yoy(F["PCEPILFE"]), core_pce_mom=mom(F["PCEPILFE"]), core_pce_yoy_prev=r2((F["PCEPILFE"].iloc[-2] / F["PCEPILFE"].iloc[-14] - 1) * 100, 2))
     if "PPIACO" in F: m.update(ppi_yoy=yoy(F["PPIACO"]), ppi_mom=mom(F["PPIACO"]))
-    if "UNRATE" in F: m.update(unrate=r2(F["UNRATE"].iloc[-1], 1), unrate_prev=r2(F["UNRATE"].iloc[-2], 1), unrate_1y=r2(F["UNRATE"].iloc[-13], 1))
+    if "UNRATE" in F and len(F["UNRATE"]) >= 13:
+        m.update(unrate=r2(F["UNRATE"].iloc[-1], 1), unrate_prev=r2(F["UNRATE"].iloc[-2], 1), unrate_1y=r2(F["UNRATE"].iloc[-13], 1))
     if "M2SL" in F: m.update(m2_yoy=yoy(F["M2SL"]), m2_mom=mom(F["M2SL"]))
     out["macro"] = m
-    # curve
+
     ten = {"1Y":"DGS1","2Y":"DGS2","5Y":"DGS5","10Y":"DGS10","20Y":"DGS20","30Y":"DGS30"}
-    out["curve"] = [{"t": t, "now": r2(F[s].iloc[-1], 2), "w1": r2(ago(F[s], 7), 2), "m1": r2(ago(F[s], 30), 2), "y1": r2(ago(F[s], 365), 2)} for t, s in ten.items() if s in F]
-    if "DGS2" in F and "DGS10" in F: out["spreads"] = {"s2s10": r2((F["DGS10"].iloc[-1] - F["DGS2"].iloc[-1]) * 100, 0), "s10s30": r2((F["DGS30"].iloc[-1] - F["DGS10"].iloc[-1]) * 100, 0) if "DGS30" in F else None}
-    # funding spread
+    old_curve = {row["t"]: row for row in old.get("curve", [])}
+    curve = []
+    for t, s in ten.items():
+        if s in F:
+            curve.append({"t": t, "now": r2(F[s].iloc[-1], 2), "w1": r2(ago(F[s], 7), 2), "m1": r2(ago(F[s], 30), 2), "y1": r2(ago(F[s], 365), 2)})
+        elif t in old_curve:
+            curve.append(old_curve[t])
+    out["curve"] = curve
+
+    if "DGS2" in F and "DGS10" in F:
+        out["spreads"] = {"s2s10": r2((F["DGS10"].iloc[-1] - F["DGS2"].iloc[-1]) * 100, 0), "s10s30": r2((F["DGS30"].iloc[-1] - F["DGS10"].iloc[-1]) * 100, 0) if "DGS30" in F else old.get("spreads", {}).get("s10s30")}
+
     if "SOFR" in F and "IORB" in F:
         j = pd.concat([F["SOFR"], F["IORB"]], axis=1, keys=["s", "i"], sort=True).dropna().tail(60)
-        out["funding"] = {"series": [{"d": i.strftime("%m-%d"), "v": int(round((r.s - r.i) * 100))} for i, r in j.iterrows()], "last_bp": int(round((j.s.iloc[-1] - j.i.iloc[-1]) * 100)), "date": j.index[-1].strftime("%Y-%m-%d")}
-    # prices
+        if len(j):
+            out["funding"] = {"series": [{"d": i.strftime("%m-%d"), "v": int(round((r.s - r.i) * 100))} for i, r in j.iterrows()], "last_bp": int(round((j.s.iloc[-1] - j.i.iloc[-1]) * 100)), "date": j.index[-1].strftime("%Y-%m-%d")}
+
     P = price_fn(YF)
     out["assets"] = {}
-    for k, df in P.items():
-        try: out["assets"][k] = dict(asset_stats(df, k in ("btc", "eth")), ticker=YF.get(k, k))
-        except Exception as e: log("stats failed", k, e)
-        out["status"][k] = {"ok": True, "obs": df.index[-1].strftime("%Y-%m-%d")}
     for k in YF:
-        if k not in P: out["status"][k] = {"ok": False, "error": "no data"}
-    # indexed + ratios + correlations (needs one year of daily data)
+        if k in P:
+            try:
+                out["assets"][k] = dict(asset_stats(P[k], k in ("btc", "eth")), ticker=YF.get(k, k))
+                out["status"][k] = {"ok": True, "obs": P[k].index[-1].strftime("%Y-%m-%d")}
+            except Exception as e:
+                log("stats failed", k, e)
+                out["status"][k] = fail_status(old_status, k, e)
+                if k in old_assets: out["assets"][k] = old_assets[k]
+        else:
+            out["status"][k] = fail_status(old_status, k, "no data")
+            if k in old_assets: out["assets"][k] = old_assets[k]
+
     ks = [k for k in ["gold", "silver", "copper", "oil"] if k in P]
     if len(ks) >= 2:
         C = pd.concat({k: P[k]["Close"] for k in ks}, axis=1, sort=True).dropna()
-        yr = C.index[-1].year; base = C[: f"{yr-1}-12-31"].iloc[-1]
-        I = (C[f"{yr}-01-01":] / base * 100).round(1); T = thin(I)
-        out["indexed"] = [{"d": i.strftime("%b %d"), **{k: float(r[k]) for k in ks}} for i, r in T.iterrows()]
-        if "copper" in C and "gold" in C and "silver" in C:
-            cg = (C.copper / C.gold * 1000)[f"{yr}-01-01":]; gs = (C.gold / C.silver)[f"{yr}-01-01":]
-            out["ratios"] = {"series": [{"d": i.strftime("%b %d"), "cg": r2(cg[i], 3), "gs": r2(gs[i], 1)} for i in thin(I).index], "cg_now": r2(cg.iloc[-1], 3), "cg_start": r2(cg.iloc[0], 3), "cg_peak": r2(cg.max(), 3), "cg_peak_date": cg.idxmax().strftime("%Y-%m-%d"), "gs_now": r2(gs.iloc[-1], 1), "gs_start": r2(gs.iloc[0], 1)}
+        if len(C):
+            yr = C.index[-1].year
+            pre = C[: f"{yr-1}-12-31"]
+            if len(pre):
+                base = pre.iloc[-1]
+                I = (C[f"{yr}-01-01":] / base * 100).round(1); T = thin(I)
+                out["indexed"] = [{"d": i.strftime("%b %d"), **{k: float(r[k]) for k in ks}} for i, r in T.iterrows()]
+                if "copper" in C and "gold" in C and "silver" in C:
+                    cg = (C.copper / C.gold * 1000)[f"{yr}-01-01":]; gs = (C.gold / C.silver)[f"{yr}-01-01":]
+                    if len(cg) and len(gs):
+                        out["ratios"] = {"series": [{"d": i.strftime("%b %d"), "cg": r2(cg[i], 3), "gs": r2(gs[i], 1)} for i in T.index], "cg_now": r2(cg.iloc[-1], 3), "cg_start": r2(cg.iloc[0], 3), "cg_peak": r2(cg.max(), 3), "cg_peak_date": cg.idxmax().strftime("%Y-%m-%d"), "gs_now": r2(gs.iloc[-1], 1), "gs_start": r2(gs.iloc[0], 1)}
+
     cs = [k for k in CORR if k in P]
     if len(cs) >= 2:
         R = pd.concat({k: np.log(P[k]["Close"]).diff() for k in cs}, axis=1, sort=True).dropna()
-        out["corr"] = {"names": cs, "y1": R.tail(252).corr().round(2).values.tolist(), "d60": R.tail(60).corr().round(2).values.tolist(), "n": int(len(R))}
-    # MOVE
+        if len(R) >= 2:
+            out["corr"] = {"names": cs, "y1": R.tail(252).corr().round(2).values.tolist(), "d60": R.tail(60).corr().round(2).values.tolist(), "n": int(len(R))}
+
     if "move" in P:
-        s = P["move"]["Close"].dropna(); last = float(s.iloc[-1]); ma = s.rolling(200).mean()
-        since = s["2010":] if len(s["2010":]) > 250 else s
-        out["move"] = {"last": r2(last, 1), "ma200": r2(ma.iloc[-1], 1), "m1": r2(ago(s, 30), 1), "peak_2026": r2(s[f"{s.index[-1].year}":].max(), 1), "pct_rank": r2((since < last).mean() * 100, 0),
-                       "series": [{"d": i.strftime("%m-%d"), "v": r2(v, 1), "m": r2(ma[i], 1)} for i, v in s.tail(75).items()]}
-    # COT
+        s = P["move"]["Close"].dropna()
+        if len(s):
+            last = float(s.iloc[-1]); ma = s.rolling(200).mean()
+            since = s["2010":] if len(s["2010":]) > 250 else s
+            out["move"] = {"last": r2(last, 1), "ma200": r2(ma.iloc[-1], 1), "m1": r2(ago(s, 30), 1), "peak_2026": r2(s[f"{s.index[-1].year}":].max(), 1), "pct_rank": r2((since < last).mean() * 100, 0),
+                           "series": [{"d": i.strftime("%m-%d"), "v": r2(v, 1), "m": r2(ma[i], 1)} for i, v in s.tail(75).items()]}
+
+    log("Fetching CFTC COT...")
     try:
         out["cot"] = cot_live() if not ARGS.offline else old.get("cot")
         if out["cot"]: out["status"]["cot"] = {"ok": True, "obs": out["cot"]["date"]}
     except Exception as e:
-        log("COT failed", e); out["cot"] = old.get("cot"); out["status"]["cot"] = {"ok": False, "error": str(e)[:80]}
-    # carry-forward for anything missing
-    for key in ("curve", "assets", "move", "cot"):
-        if not out.get(key) and old.get(key): out[key] = old[key]; out["status"][key + "_stale"] = True
+        log("COT failed", e); out["cot"] = old.get("cot"); out["status"]["cot"] = fail_status(old_status, "cot", e)
+
+    for key in ("curve", "spreads", "funding", "assets", "indexed", "ratios", "corr", "move", "cot"):
+        if not out.get(key) and old.get(key):
+            out[key] = old[key]
+
     return out
 
 def cot_live():
     import requests
     base = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
-    d = requests.get(base, params={"$select": "max(report_date_as_yyyy_mm_dd) as d"}, timeout=60).json()[0]["d"]
-    rows = requests.get(base, params={"$where": f"report_date_as_yyyy_mm_dd='{d}'", "$limit": 5000}, timeout=60).json()
+    d = requests.get(base, params={"$select": "max(report_date_as_yyyy_mm_dd) as d"}, timeout=(5, 15)).json()[0]["d"]
+    rows = requests.get(base, params={"$where": f"report_date_as_yyyy_mm_dd='{d}'", "$limit": 5000}, timeout=(5, 15)).json()
     res = []
     for label, key in COT_MARKETS.items():
         for r in rows:
@@ -199,4 +248,5 @@ if __name__ == "__main__":
     else: fred_fn, price_fn = fred_live, yf_live
     data = build(fred_fn, price_fn, old)
     OUT.parent.mkdir(exist_ok=True); tmp = OUT.with_suffix(".tmp"); tmp.write_text(json.dumps(data, separators=(",", ":"))); tmp.replace(OUT)
-    ok = sum(1 for v in data["status"].values() if v.get("ok")); log(f"wrote {OUT} ({ok}/{len(data['status'])} sources ok)")
+    ok = sum(1 for v in data["status"].values() if isinstance(v, dict) and v.get("ok"))
+    log(f"wrote {OUT} ({ok}/{len(data['status'])} sources ok)")
