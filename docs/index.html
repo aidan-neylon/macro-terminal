@@ -19,7 +19,6 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-/* Header & Navigation */
 .topbar{position:sticky;top:0;z-index:60;background:#0c0f15;border-bottom:1px solid var(--bd)}
 .top-row{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-bottom:1px solid #181e29;gap:12px;flex-wrap:wrap}
 .brand{font-weight:800;letter-spacing:.06em;font-size:14px;color:#fff}
@@ -34,23 +33,21 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);-we
 .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--mu);padding:10px 11px;font:600 12.5px var(--sans);cursor:pointer;white-space:nowrap;transition:.15s}
 .tab:hover{color:#fff}
 .tab.on{color:var(--am);border-bottom-color:var(--am);background:rgba(245,158,11,.06)}
-/* 6-Anchor Strip */
 .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--bd);border-bottom:1px solid var(--bd)}
 @media(max-width:900px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kpi{background:var(--panel);padding:8px 14px}
 .kpi small{display:block;font:600 10.5px var(--sans);color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
 .kpi b{display:block;font:700 16px var(--mono);color:#fff;margin-top:2px}
 .kpi i{display:block;font:500 11px var(--mono);font-style:normal;color:var(--mu)}
-/* Layout */
 .wrap{padding:16px;max-width:1640px;margin:0 auto}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g21{grid-template-columns:1.85fr 1fr}
 .g12{grid-template-columns:1fr 1.85fr}
-@media(max-width:1100px){.g2,.g3,.g21,.g12{grid-template-columns:1fr}}
-/* Panels */
+@media(max-width:1100px){.g2,.g3,.g4,.g21,.g12{grid-template-columns:1fr}}
 .panel{background:var(--panel);border:1px solid var(--bd);border-radius:6px;display:flex;flex-direction:column;min-width:0}
 .ph{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--panel2);gap:10px;flex-wrap:wrap}
 .ph h3{margin:0;font:700 13px var(--sans);color:#fff;display:flex;align-items:center;gap:7px}
@@ -58,8 +55,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);-we
 .pb{padding:14px;flex:1;min-width:0}
 .pf{padding:6px 14px;border-top:1px solid #181e29;font:11px var(--mono);color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .cv{position:relative;height:270px}
+.cv.sm{height:220px}
 .map-box{width:100%;height:420px}
-/* Insight & Narrative Boxes */
 .insight{margin-bottom:12px;padding:10px 13px;background:#0d1118;border:1px solid var(--bd);border-left:3px solid var(--am);border-radius:4px;font-size:13px;color:#dbe4f0;line-height:1.55}
 .insight b{color:var(--am);margin-right:4px}
 .insight.up{border-left-color:var(--up)}.insight.up b{color:var(--up)}
@@ -68,17 +65,26 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);-we
 .rel-card h4{margin:0;font-size:13.5px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rel-card p{margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.5}
 .rel-metrics{display:flex;gap:12px;flex-wrap:wrap;font:12px var(--mono);color:var(--am);padding-top:4px;border-top:1px solid #202736}
-/* Tooltips */
+.regime{background:var(--panel2);border:1px solid var(--bd);border-top:3px solid var(--am);border-radius:5px;padding:12px 14px}
+.regime.up{border-top-color:var(--up)}.regime.dn{border-top-color:var(--dn)}
+.regime small{display:block;font:700 10.5px var(--sans);color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.regime strong{display:block;font-size:16px;color:#fff;margin:4px 0}
+.regime p{margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.45}
+.trade-card{background:var(--panel2);border:1px solid var(--bd);border-left:3px solid var(--up);border-radius:5px;padding:13px 15px;display:flex;flex-direction:column;gap:8px}
+.trade-card.sh{border-left-color:var(--dn)}
+.trade-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.trade-head h4{margin:0;font-size:14px;color:#fff}
+.trade-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:#0c0f16;border:1px solid #1d2432;border-radius:4px;padding:8px 10px;font:12px var(--mono)}
+@media(max-width:800px){.trade-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trade-stats small{display:block;color:var(--mu);font:600 10px var(--sans);text-transform:uppercase}
 .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--bd2);background:#0c0f15;color:var(--mu);font:700 10.5px var(--mono);cursor:help}
 .tip:hover{border-color:var(--am);color:var(--am)}
 .tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:260px;padding:9px 11px;border-radius:5px;background:#18202e;border:1px solid var(--am);color:#f1f5f9;font:400 12px/1.45 var(--sans);white-space:normal;box-shadow:0 10px 28px rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:opacity .12s;z-index:120}
 .tip:hover::after{opacity:1}
-/* Controls */
 .bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
 .pill{background:var(--panel2);border:1px solid var(--bd2);color:var(--mu);padding:5px 11px;border-radius:4px;font:600 12px var(--sans);cursor:pointer}
 .pill:hover{color:#fff;border-color:var(--mu)}
 .pill.on{background:var(--am-bg);border-color:var(--am);color:var(--am)}
-/* Tables */
 .sc{overflow-x:auto;max-height:430px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:8px 10px;border-bottom:1px solid #1b2230;text-align:left;vertical-align:middle}
@@ -156,11 +162,12 @@ function trendBadge(a){
 }
 
 let FULL_STATS=false;
-function perfTable(rows,A,dec){
+function perfTable(rows,A,dec,forceFull=false){
   if(!rows.length)return '<div class="warn">No price data yet. Run the GitHub updater.</div>';
-  return `<div class="sc"><table><tr><th>Asset</th><th class="r">Price</th><th>Trend</th><th class="r">1-Day</th><th class="r">1-Month</th><th class="r">Year-to-Date</th>${FULL_STATS?'<th class="r">1-Week</th><th class="r">3-Month</th><th class="r">From 52-Wk High</th><th class="r">30-Day Vol</th>':''}</tr>${rows.map(([k,l])=>{
+  const full=forceFull||FULL_STATS;
+  return `<div class="sc"><table><tr><th>Asset</th><th class="r">Price</th><th>Trend</th><th class="r">1-Day</th><th class="r">1-Month</th><th class="r">Year-to-Date</th>${full?'<th class="r">1-Week</th><th class="r">3-Month</th><th class="r">From 52-Wk High</th><th class="r">30-Day Vol</th>':''}</tr>${rows.map(([k,l])=>{
     const a=A[k],d=dec[k]??2;
-    return `<tr><td><b>${esc(l)}</b> <span class="mu mono" style="font-size:11px">${esc(a.ticker)}</span></td><td class="r"><b>${N(a.last,d)}</b></td><td>${trendBadge(a)}</td>${heatP(a.d1,1,4)}${heatP(a.m1,1,10)}${heatP(a.ytd,1,25)}${FULL_STATS?heatP(a.w1,1,6)+heatP(a.m3,1,15)+heatP(a.from_hi,1,35)+`<td class="r mu">${a.vol30!=null?a.vol30+'%':'–'}</td>`:''}</tr>`;
+    return `<tr><td><b>${esc(l)}</b> <span class="mu mono" style="font-size:11px">${esc(a.ticker)}</span></td><td class="r"><b>${N(a.last,d)}</b></td><td>${trendBadge(a)}</td>${heatP(a.d1,1,4)}${heatP(a.m1,1,10)}${heatP(a.ytd,1,25)}${full?heatP(a.w1,1,6)+heatP(a.m3,1,15)+heatP(a.from_hi,1,35)+`<td class="r mu">${a.vol30!=null?a.vol30+'%':'–'}</td>`:''}</tr>`;
   }).join('')}</table></div>`;
 }
 
@@ -173,14 +180,22 @@ function getWorldVal(D,ind,iso){
   return list.find(c=>c.iso===iso)||null;
 }
 
-function initApp(D,CB,OD,CAL,FM,NT){
+function flowBadge(r){
+  const dl=r.d_long||0, ds=r.d_short||0;
+  if(dl>0&&ds<=0)return '<span class="badge b-up">Fresh Longs</span>';
+  if(dl>=0&&ds<0)return '<span class="badge b-up">Short Covering</span>';
+  if(ds>0&&dl<=0)return '<span class="badge b-dn">Fresh Shorts</span>';
+  if(dl<0&&ds>=0)return '<span class="badge b-dn">Long Liquidation</span>';
+  return '<span class="badge b-am">Mixed Flow</span>';
+}
+
+function initApp(D,CB,OD,CAL,FM,NT,TR){
   const A=D?.assets||{}, F=D?.fred||{}, mac=D?.macro||{}, st=D?.status||{};
   const okN=Object.values(st).filter(x=>x&&x.ok).length, totN=Object.keys(st).length;
   document.getElementById('meta').innerHTML=
     `<span>UPDATED: ${D?esc(D.generated_at.replace('T',' ').replace('+00:00',' UTC')):'N/A'}</span>`+
     `<button class="status-btn" id="sysBtn"><span class="dot" style="background:${okN===totN&&totN?'var(--up)':'var(--am)'}"></span>${okN}/${totN} LIVE</button>`;
 
-  // 6 Macro Anchors
   const anchors=[
     ['US 10-Year Yield',F.DGS10?N(F.DGS10.last)+'%':'–',D?.spreads?`2Y–10Y: ${D.spreads.s2s10>=0?'+':''}${D.spreads.s2s10}bp`:'',''],
     ['S&P 500',A.spx?N(A.spx.last,0):'–',A.spx?.d1!=null?`${A.spx.d1>=0?'+':''}${A.spx.d1}% (1-Day)`:'',A.spx?.d1>=0?'up':'dn'],
@@ -191,25 +206,19 @@ function initApp(D,CB,OD,CAL,FM,NT){
   ];
   document.getElementById('strip').innerHTML=anchors.map(([l,v,s,c])=>`<div class="kpi"><small>${l}</small><b>${v}</b><i class="${c}">${s}</i></div>`).join('');
 
-  // Shared Curve Narrative
   let curveNarr='Waiting for Treasury yield curve data.';
   if(D?.curve?.length && F.DGS10 && F.DGS2){
-    const sNow=D.spreads?.s2s10??0;
-    const chg1y10=F.DGS10.y1!=null?(F.DGS10.last-F.DGS10.y1):0;
-    const chg1m10=F.DGS10.m1!=null?(F.DGS10.last-F.DGS10.m1):0;
+    const sNow=D.spreads?.s2s10??0, chg1y10=F.DGS10.y1!=null?(F.DGS10.last-F.DGS10.y1):0, chg1m10=F.DGS10.m1!=null?(F.DGS10.last-F.DGS10.m1):0;
     const shape=sNow<0?'inverted (short-term yields higher than long-term yields, a classic slowdown warning)':sNow<25?'flat (reflecting restrictive central bank policy)':'positively sloped (normal)';
     curveNarr=`Over the past 12 months, the US 10-year yield moved <b>${chg1y10>=0?'+':''}${(chg1y10*100).toFixed(0)} basis points</b> to <b>${N(F.DGS10.last)}%</b> (${chg1m10>=0?'+':''}${(chg1m10*100).toFixed(0)} basis points over the last month). The 2Y–10Y spread is <b>${sNow>=0?'+':''}${sNow} basis points</b>, leaving the curve <b>${shape}</b>.`;
   }
   let mktNarr='Run the data pipeline to generate live cross-market impact analysis.';
   if(A.spx && F.DFII10){
-    const dxyHi=A.dxy&&A.dxy.ma200&&A.dxy.last>A.dxy.ma200;
-    const hyWide=F.BAMLH0A0HYM2&&F.BAMLH0A0HYM2.last>=3.5;
+    const dxyHi=A.dxy&&A.dxy.ma200&&A.dxy.last>A.dxy.ma200, hyWide=F.BAMLH0A0HYM2&&F.BAMLH0A0HYM2.last>=3.5;
     mktNarr=`High 10-year real yields (<b>${N(F.DFII10.last)}%</b>) ${dxyHi?`and a strong US Dollar (DXY at <b>${N(A.dxy.last,2)}</b>, above its 200-day average)`:'and shifting rate expectations'} are the primary forces driving global assets. ${hyWide?`High-yield credit spreads (${N(F.BAMLH0A0HYM2.last)}%) are widening, signaling tighter corporate credit appetite.`:'Credit spreads remain contained.'} Equities (S&P 500 ${A.spx.ytd!=null?(A.spx.ytd>=0?'+':'')+A.spx.ytd+'% YTD':'–'}) and Copper (${A.copper?A.copper.from_hi+'% from 52-week high':'–'}) reflect how markets are balancing earnings against restrictive rates.`;
   }
 
-  // =========================================================================
-  // SECTION 1 — OVERVIEW
-  // =========================================================================
+  // -------- SECTION 1: OVERVIEW --------
   const ovSnap=[['spx','S&P 500'],['ndx','Nasdaq 100'],['russell','Russell 2000'],['dxy','US Dollar (DXY)'],['eurusd','EUR/USD'],['gold','Gold'],['oil','WTI Crude'],['btc','Bitcoin']].filter(x=>A[x[0]]);
   const cbSnap=CB?`<div class="sc"><table><tr><th>Central Bank</th><th class="r">Policy Rate</th><th>Next Meeting</th><th>Latest Decision</th></tr>${CB.banks.slice(0,6).map(b=>`<tr><td><b>${esc(b.bank)}</b></td><td class="r am"><b>${esc(b.rate)}</b></td><td class="mono">${esc(b.next)}</td><td class="mu">${esc(b.last)}</td></tr>`).join('')}</table></div>`:'<div class="warn">No central_banks.json</div>';
   const econSnap=`<div class="sc"><table><tr><th>Indicator</th><th class="r">Latest</th><th class="r">Previous</th><th>Type</th></tr>
@@ -223,199 +232,212 @@ function initApp(D,CB,OD,CAL,FM,NT){
 
   const s1Html=`
     ${panel('A. Interactive Global Economic Map','TradingView Macro Map Style','Select an indicator to color-code the world map. Click any country or use regional filters to inspect latest vs previous observations.',
-      `<div class="bar" id="map_ind_bar">
-        <button class="pill on" data-k="inflation">Inflation Rate</button>
-        <button class="pill" data-k="rates">Interest Rates</button>
-        <button class="pill" data-k="gdp">GDP Growth</button>
-        <button class="pill" data-k="unemployment">Unemployment</button>
-        <button class="pill" data-k="debt">Debt-to-GDP</button>
-        <span style="width:14px"></span>
-        <span id="map_reg_bar" style="display:inline-flex;gap:5px;flex-wrap:wrap">
-          <button class="pill on" data-r="All">All Regions</button>
-          <button class="pill" data-r="Americas">Americas</button>
-          <button class="pill" data-r="Europe">Europe</button>
-          <button class="pill" data-r="Asia-Pacific">Asia-Pacific</button>
-          <button class="pill" data-r="Middle East & Africa">MEA</button>
-        </span>
-      </div>
-      <div class="grid g21">
-        <div><div id="world_map" class="map-box"></div></div>
-        <div>
-          <div id="country_detail" class="country-card"><span class="mu">Click any country on the map or table to inspect details.</span></div>
-          <div class="sc" style="max-height:345px" id="map_table"></div>
-        </div>
-      </div>`,
-      '<span id="map_source_foot">Source: World Bank &amp; Central Bank Filings · Actual</span>')}
+      `<div class="bar" id="map_ind_bar"><button class="pill on" data-k="inflation">Inflation Rate</button><button class="pill" data-k="rates">Interest Rates</button><button class="pill" data-k="gdp">GDP Growth</button><button class="pill" data-k="unemployment">Unemployment</button><button class="pill" data-k="debt">Debt-to-GDP</button><span style="width:14px"></span><span id="map_reg_bar" style="display:inline-flex;gap:5px;flex-wrap:wrap"><button class="pill on" data-r="All">All Regions</button><button class="pill" data-r="Americas">Americas</button><button class="pill" data-r="Europe">Europe</button><button class="pill" data-r="Asia-Pacific">Asia-Pacific</button><button class="pill" data-r="Middle East & Africa">MEA</button></span></div>
+      <div class="grid g21"><div><div id="world_map" class="map-box"></div></div><div><div id="country_detail" class="country-card"><span class="mu">Click any country on the map or table to inspect details.</span></div><div class="sc" style="max-height:345px" id="map_table"></div></div></div>`,'<span id="map_source_foot">Source: World Bank &amp; Central Bank Filings · Actual</span>')}
     <div class="grid g2" style="margin-top:16px">
-      ${panel('US Treasury Yield Curve Evolution','6-Timeframe Interactive','Toggle any historical line on or off to compare how rates shifted over the past 12 months.',
-        `<div class="insight"><b>Curve Evolution:</b> ${curveNarr}</div>
-         <div class="bar" id="curve_toggles">
-           <button class="pill on" data-tf="now">Now</button>
-           <button class="pill on" data-tf="m1">1 Month</button>
-           <button class="pill" data-tf="m3">3 Months</button>
-           <button class="pill" data-tf="m6">6 Months</button>
-           <button class="pill" data-tf="m9">9 Months</button>
-           <button class="pill on" data-tf="y1">1 Year</button>
-         </div>
-         <div class="cv"><canvas id="c_curve6"></canvas></div>`,
-        '<span>Source: Federal Reserve (FRED)</span><span>Actual Daily Closes</span>')}
-      ${panel('How Global Markets Have Been Affected','Cross-Market Synthesis','Automated synthesis connecting rates, the US Dollar, credit spreads, equities, and commodities.',
-        `<div class="insight up"><b>Global Market Impact:</b> ${mktNarr}</div>
-         ${NT?.plain_english?.macro?`<ul style="margin:8px 0 0;padding-left:18px;color:#cbd5e1">${NT.plain_english.macro.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul>`:''}`,
-        '<span>Live Automated Read + Manual Brief</span>')}
+      ${panel('US Treasury Yield Curve Evolution','6-Timeframe Interactive','Toggle any historical line on or off to compare how rates shifted over the past 12 months.',`<div class="insight"><b>Curve Evolution:</b> ${curveNarr}</div><div class="bar" id="curve_toggles"><button class="pill on" data-tf="now">Now</button><button class="pill on" data-tf="m1">1 Month</button><button class="pill" data-tf="m3">3 Months</button><button class="pill" data-tf="m6">6 Months</button><button class="pill" data-tf="m9">9 Months</button><button class="pill on" data-tf="y1">1 Year</button></div><div class="cv"><canvas id="c_curve6"></canvas></div>`,'<span>Source: Federal Reserve (FRED)</span><span>Actual</span>')}
+      ${panel('How Global Markets Have Been Affected','Cross-Market Synthesis','Automated synthesis connecting rates, the US Dollar, credit spreads, equities, and commodities.',`<div class="insight up"><b>Global Market Impact:</b> ${mktNarr}</div>${NT?.plain_english?.macro?`<ul style="margin:8px 0 0;padding-left:18px;color:#cbd5e1">${NT.plain_english.macro.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul>`:''}`,'<span>Live Automated Read + Manual Brief</span>')}
     </div>
     <div class="grid g2" style="margin-top:16px">
       ${panel('B. Global Economic Snapshot','Key Indicators','Latest reported observations vs previous readings.',econSnap,'<span>Source: FRED</span>')}
       ${panel('C. Central Bank Snapshot','Major Policy Rates','Current policy rates and next scheduled meetings.',cbSnap,CB?`<span>Updated ${CB.updated} · Manual</span>`:'')}
     </div>
-    <div style="margin-top:16px">
-      ${panel('D. Global Asset Performance','Compact Snapshot','Click Show Full Stats to expand 1-Week, 3-Month, 52-Week High, and Volatility columns.',`<div id="ov_perf_box">${perfTable(ovSnap,A,{spx:0,ndx:0,russell:0,dxy:2,eurusd:4,gold:0,oil:2,btc:0})}</div>`,'<span>Source: Yahoo Finance</span>','<button class="pill" id="toggleStatsBtn">Show Full Stats</button>')}
-    </div>`;
+    <div style="margin-top:16px">${panel('D. Global Asset Performance','Compact Snapshot','Click Show Full Stats to expand 1-Week, 3-Month, 52-Week High, and Volatility columns.',`<div id="ov_perf_box">${perfTable(ovSnap,A,{spx:0,ndx:0,russell:0,dxy:2,eurusd:4,gold:0,oil:2,btc:0})}</div>`,'<span>Source: Yahoo Finance</span>','<button class="pill" id="toggleStatsBtn">Show Full Stats</button>')}</div>`;
 
-  // =========================================================================
-  // SECTION 2 — GLOBAL MACRO & CROSS-MARKET RELATIONSHIPS
-  // =========================================================================
+  // -------- SECTION 2: CROSS-MARKET --------
   const liqChg1m=D?.liquidity&&D.liquidity.m1!=null?(D.liquidity.last-D.liquidity.m1):null;
   const liqStatus=liqChg1m==null?'Unavailable':liqChg1m>30?'Expanding':'Contracting / Flat';
-  const liqNarr=D?.liquidity?`US Net Liquidity stands at <b>$${N(D.liquidity.last,0)}B</b> (${liqChg1m>=0?'+':''}${N(liqChg1m,0)}B over the past month, ${D.liquidity.y1!=null?`${D.liquidity.last-D.liquidity.y1>=0?'+':''}${N(D.liquidity.last-D.liquidity.y1,0)}B over 1 year`:''}). Financial conditions (${F.NFCI?N(F.NFCI.last,3):'–'}) are ${F.NFCI&&F.NFCI.last<0?'looser than average (supportive of credit flow)':'tighter than average'}.`:'Liquidity series unavailable.';
-
+  const liqNarr=D?.liquidity?`US Net Liquidity stands at <b>$${N(D.liquidity.last,0)}B</b> (${liqChg1m>=0?'+':''}${N(liqChg1m,0)}B over the past month). Financial conditions (${F.NFCI?N(F.NFCI.last,3):'–'}) are ${F.NFCI&&F.NFCI.last<0?'looser than average':'tighter than average'}.`:'Liquidity series unavailable.';
   const relCards=`<div class="grid g3">
-    <div class="rel-card">
-      <h4>B. Interest Rates &amp; Currencies <span class="badge b-am">Rates → FX</span></h4>
-      <p>Higher US yields relative to Europe and Japan attract capital into the US Dollar. When US 2-year yields rise faster than foreign yields, DXY strengthens and puts downward pressure on EUR/USD and JPY.</p>
-      <div class="rel-metrics"><span>US 2Y: ${F.DGS2?N(F.DGS2.last)+'%':'–'}</span><span>DXY: ${A.dxy?N(A.dxy.last,2):'–'}</span><span>EUR/USD: ${A.eurusd?N(A.eurusd.last,4):'–'}</span></div>
-    </div>
-    <div class="rel-card">
-      <h4>C. Real Yields &amp; Precious Metals <span class="badge b-am">Real Yield → Gold</span></h4>
-      <p>Gold pays no interest, so high 10-year real yields raise the opportunity cost of holding it. When real yields peak or turn lower—or when central bank buying dominates—gold typically regains upward support.</p>
-      <div class="rel-metrics"><span>10Y Real: ${F.DFII10?N(F.DFII10.last)+'%':'–'}</span><span>Breakeven: ${F.T10YIE?N(F.T10YIE.last)+'%':'–'}</span><span>Gold YTD: ${A.gold?.ytd!=null?(A.gold.ytd>=0?'+':'')+A.gold.ytd+'%':'–'}</span></div>
-    </div>
-    <div class="rel-card">
-      <h4>D. Oil, Energy &amp; Inflation <span class="badge b-am">Energy → CPI</span></h4>
-      <p>Crude oil feeds directly into headline inflation and transport costs. Sustained oil drops ease pressure on central banks, while supply spikes risk keeping inflation sticky and delaying rate cuts.</p>
-      <div class="rel-metrics"><span>WTI: $${A.oil?N(A.oil.last,2):'–'}</span><span>Oil 1M: ${A.oil?.m1!=null?(A.oil.m1>=0?'+':'')+A.oil.m1+'%':'–'}</span><span>US CPI: ${N(mac.cpi_yoy)}%</span></div>
-    </div>
-    <div class="rel-card">
-      <h4>E. US Dollar &amp; Emerging Markets <span class="badge b-am">DXY → EM</span></h4>
-      <p>A stronger US Dollar increases the cost of servicing dollar-denominated debt across emerging economies and tightens global trade finance, often causing Emerging Markets (EEM) to lag US equities.</p>
-      <div class="rel-metrics"><span>DXY 1M: ${A.dxy?.m1!=null?(A.dxy.m1>=0?'+':'')+A.dxy.m1+'%':'–'}</span><span>EEM 1M: ${A.eem?.m1!=null?(A.eem.m1>=0?'+':'')+A.eem.m1+'%':'–'}</span><span>SPX 1M: ${A.spx?.m1!=null?(A.spx.m1>=0?'+':'')+A.spx.m1+'%':'–'}</span></div>
-    </div>
-    <div class="rel-card">
-      <h4>F. Bond Yields &amp; Equity Markets <span class="badge b-am">Yields → Valuations</span></h4>
-      <p>Rising 10-year yields raise the discount rate on future corporate profits, pressuring long-duration growth stocks (Nasdaq 100). Widening high-yield credit spreads confirm when equity risk appetite is weakening.</p>
-      <div class="rel-metrics"><span>US 10Y: ${F.DGS10?N(F.DGS10.last)+'%':'–'}</span><span>HY Spread: ${F.BAMLH0A0HYM2?N(F.BAMLH0A0HYM2.last)+'%':'–'}</span><span>NDX 1M: ${A.ndx?.m1!=null?(A.ndx.m1>=0?'+':'')+A.ndx.m1+'%':'–'}</span></div>
-    </div>
-    <div class="rel-card">
-      <h4>G. Liquidity &amp; Cryptocurrencies <span class="badge b-am">Liquidity → BTC</span></h4>
-      <p>Bitcoin acts as a high-beta gauge of global dollar liquidity and speculative risk appetite. It tends to outperform when net liquidity expands and real yields fall, and sell off sharply when dollar liquidity tightens.</p>
-      <div class="rel-metrics"><span>Net Liq: ${D?.liquidity?'$'+N(D.liquidity.last,0)+'B':'–'}</span><span>BTC 1M: ${A.btc?.m1!=null?(A.btc.m1>=0?'+':'')+A.btc.m1+'%':'–'}</span><span>VIX: ${A.vix?N(A.vix.last,1):'–'}</span></div>
-    </div>
+    <div class="rel-card"><h4>B. Interest Rates &amp; Currencies <span class="badge b-am">Rates → FX</span></h4><p>Higher US yields relative to Europe and Japan attract capital into the US Dollar. When US 2-year yields rise faster than foreign yields, DXY strengthens.</p><div class="rel-metrics"><span>US 2Y: ${F.DGS2?N(F.DGS2.last)+'%':'–'}</span><span>DXY: ${A.dxy?N(A.dxy.last,2):'–'}</span><span>EUR/USD: ${A.eurusd?N(A.eurusd.last,4):'–'}</span></div></div>
+    <div class="rel-card"><h4>C. Real Yields &amp; Precious Metals <span class="badge b-am">Real Yield → Gold</span></h4><p>High 10-year real yields raise the opportunity cost of holding gold. When real yields peak or turn lower, gold typically regains upward support.</p><div class="rel-metrics"><span>10Y Real: ${F.DFII10?N(F.DFII10.last)+'%':'–'}</span><span>Breakeven: ${F.T10YIE?N(F.T10YIE.last)+'%':'–'}</span><span>Gold YTD: ${A.gold?.ytd!=null?(A.gold.ytd>=0?'+':'')+A.gold.ytd+'%':'–'}</span></div></div>
+    <div class="rel-card"><h4>D. Oil, Energy &amp; Inflation <span class="badge b-am">Energy → CPI</span></h4><p>Crude oil feeds directly into headline inflation and transport costs. Sustained oil drops ease pressure on central banks; supply spikes keep inflation sticky.</p><div class="rel-metrics"><span>WTI: $${A.oil?N(A.oil.last,2):'–'}</span><span>Oil 1M: ${A.oil?.m1!=null?(A.oil.m1>=0?'+':'')+A.oil.m1+'%':'–'}</span><span>US CPI: ${N(mac.cpi_yoy)}%</span></div></div>
+    <div class="rel-card"><h4>E. US Dollar &amp; Emerging Markets <span class="badge b-am">DXY → EM</span></h4><p>A stronger US Dollar raises the cost of servicing dollar-denominated debt across emerging economies, often causing Emerging Markets (EEM) to lag US equities.</p><div class="rel-metrics"><span>DXY 1M: ${A.dxy?.m1!=null?(A.dxy.m1>=0?'+':'')+A.dxy.m1+'%':'–'}</span><span>EEM 1M: ${A.eem?.m1!=null?(A.eem.m1>=0?'+':'')+A.eem.m1+'%':'–'}</span><span>SPX 1M: ${A.spx?.m1!=null?(A.spx.m1>=0?'+':'')+A.spx.m1+'%':'–'}</span></div></div>
+    <div class="rel-card"><h4>F. Bond Yields &amp; Equity Markets <span class="badge b-am">Yields → Valuations</span></h4><p>Rising 10-year yields increase the discount rate on future corporate profits, pressuring long-duration growth stocks (Nasdaq 100).</p><div class="rel-metrics"><span>US 10Y: ${F.DGS10?N(F.DGS10.last)+'%':'–'}</span><span>HY Spread: ${F.BAMLH0A0HYM2?N(F.BAMLH0A0HYM2.last)+'%':'–'}</span><span>NDX 1M: ${A.ndx?.m1!=null?(A.ndx.m1>=0?'+':'')+A.ndx.m1+'%':'–'}</span></div></div>
+    <div class="rel-card"><h4>G. Liquidity &amp; Cryptocurrencies <span class="badge b-am">Liquidity → BTC</span></h4><p>Bitcoin acts as a high-beta gauge of global dollar liquidity and risk appetite, outperforming when liquidity expands and selling off when it tightens.</p><div class="rel-metrics"><span>Net Liq: ${D?.liquidity?'$'+N(D.liquidity.last,0)+'B':'–'}</span><span>BTC 1M: ${A.btc?.m1!=null?(A.btc.m1>=0?'+':'')+A.btc.m1+'%':'–'}</span><span>VIX: ${A.vix?N(A.vix.last,1):'–'}</span></div></div>
   </div>`;
-
   const s2Html=`
-    ${panel('A. Global Liquidity & Capital Flows','US Net Liquidity ($B) = Fed Assets − TGA − Reverse Repo','Tracks the net amount of US Dollar liquidity circulating in financial markets. Expanding liquidity generally supports risk assets; contracting liquidity creates downward pressure.',
-      `<div class="insight ${liqChg1m!=null&&liqChg1m>=0?'up':'dn'}"><b>Liquidity Regime (${liqStatus}):</b> ${liqNarr}</div>
-       <div class="cv"><canvas id="c_liq"></canvas></div>`,
-      '<span>Source: Federal Reserve (WALCL, WTREGEN, RRPONTSYD)</span><span>Derived Weekly Series</span>')}
+    ${panel('A. Global Liquidity & Capital Flows','US Net Liquidity ($B) = Fed Assets − TGA − Reverse Repo','Tracks the net amount of US Dollar liquidity circulating in financial markets.',`<div class="insight ${liqChg1m!=null&&liqChg1m>=0?'up':'dn'}"><b>Liquidity Regime (${liqStatus}):</b> ${liqNarr}</div><div class="cv"><canvas id="c_liq"></canvas></div>`,'<span>Source: Federal Reserve (WALCL, WTREGEN, RRPONTSYD)</span><span>Derived</span>')}
     <div style="margin-top:16px">${relCards}</div>
-    ${D?.corr?`<div style="margin-top:16px">${panel('H. Cross-Asset Correlations & Divergences','Daily Log Returns','Measures how closely assets move together (+1.0 = lockstep, -1.0 = opposite). Correlation does not imply causation—watch for sudden regime breaks between 60-Day and 1-Year windows.',
-      `<div class="grid g2">${corrHeat(D.corr.d60,D.corr.names,'Last 60 Trading Days (Short-Term Regime)')}${corrHeat(D.corr.y1,D.corr.names,'Last 1 Year (Structural Baseline)')}</div>`,
-      `<span>Source: Yahoo Finance (${D.corr.n} overlapping trading days)</span><span>Derived</span>`)}</div>`:''}`;
+    ${D?.corr?`<div style="margin-top:16px">${panel('H. Cross-Asset Correlations & Divergences','Daily Log Returns','Measures how closely assets move together (+1.0 = lockstep, -1.0 = opposite). Correlation does not imply causation.',`<div class="grid g2">${corrHeat(D.corr.d60,D.corr.names,'Last 60 Trading Days')}${corrHeat(D.corr.y1,D.corr.names,'Last 1 Year')}</div>`,`<span>Source: Yahoo Finance (${D.corr.n} overlapping days)</span><span>Derived</span>`)}</div>`:''}`;
 
-  // =========================================================================
-  // SECTION 3 — MACROECONOMICS
-  // =========================================================================
-  const s3Html=`
-    <div class="bar" id="macro_reg_bar">
-      <button class="pill on" data-iso="USA">United States (Full FRED)</button>
-      <button class="pill" data-iso="DEU">Eurozone (Germany Proxy)</button>
-      <button class="pill" data-iso="GBR">United Kingdom</button>
-      <button class="pill" data-iso="JPN">Japan</button>
-      <button class="pill" data-iso="CHE">Switzerland</button>
-      <button class="pill" data-iso="CHN">China</button>
-    </div>
-    <div id="macro_region_body"></div>`;
+  // -------- SECTION 3: MACROECONOMICS --------
+  const s3Html=`<div class="bar" id="macro_reg_bar"><button class="pill on" data-iso="USA">United States (Full FRED)</button><button class="pill" data-iso="DEU">Eurozone (Germany Proxy)</button><button class="pill" data-iso="GBR">United Kingdom</button><button class="pill" data-iso="JPN">Japan</button><button class="pill" data-iso="CHE">Switzerland</button><button class="pill" data-iso="CHN">China</button></div><div id="macro_region_body"></div>`;
 
-  // =========================================================================
-  // SECTION 4 — CENTRAL BANKS & MONETARY POLICY
-  // =========================================================================
+  // -------- SECTION 4: CENTRAL BANKS --------
   const fmTbl=FM?`${FM.stale?`<div class="warn" style="margin-bottom:10px">Cached copy dated ${esc(FM.updated)}. Update docs/manual/fedmon.json to refresh.</div>`:''}<div class="sc"><table><tr><th>Meeting</th>${['3.50','3.75','4.00','4.25','4.50','4.75','5.00','5.25','5.50'].map(b=>`<th class="r">${b}</th>`).join('')}<th class="r">Implied Rate</th></tr>${FM.meetings.map(m=>{const ps=m.probs;let a=0,w=0;Object.keys(ps).forEach(x=>{a+=(+x+.125)*ps[x];w+=ps[x]});return `<tr><td class="mono"><b>${esc(m.meeting)}</b></td>${['3.50','3.75','4.00','4.25','4.50','4.75','5.00','5.25','5.50'].map(b=>{const v=ps[b];return `<td class="r" style="background:${v!==undefined?`rgba(245,158,11,${(Math.min(v/60,1)*.55).toFixed(2)})`:'transparent'}">${v!==undefined?v.toFixed(1):''}</td>`}).join('')}<td class="r hi-am">${(a/w).toFixed(2)}%</td></tr>`}).join('')}</table></div>`:'';
-
   const s4Html=`
     <div class="grid g2">
-      ${panel('A. Central Bank Policy & Guidance','Major Banks','Distinguishes between actual policy rates, official guidance, and next scheduled decisions.',
-        CB?`<div class="sc"><table><tr><th>Bank</th><th class="r">Policy Rate</th><th>Next Meeting</th><th>Latest Decision &amp; Guidance</th></tr>${CB.banks.map(b=>`<tr><td><b>${esc(b.bank)}</b></td><td class="r am"><b>${esc(b.rate)}</b></td><td class="mono">${esc(b.next)}</td><td class="mu">${esc(b.last)}</td></tr>`).join('')}</table></div>`:'<div class="warn">No central_banks.json</div>',
-        CB?`<span>Source: docs/manual/central_banks.json · Updated ${CB.updated}</span><span>Actual / Guidance</span>`:'')}
-      ${panel('Next-Meeting Market-Implied Odds','Hike / Hold / Cut %','Market-implied probabilities from interest-rate futures and swaps (not central bank forecasts).',
-        '<div class="cv"><canvas id="c_cb_next"></canvas></div>',
-        OD?`<span>Source: docs/manual/odds.json · Updated ${OD.updated}</span><span>Market-Implied</span>`:'')}
+      ${panel('A. Central Bank Policy & Guidance','Major Banks','Distinguishes between actual policy rates, official guidance, and next scheduled decisions.',CB?`<div class="sc"><table><tr><th>Bank</th><th class="r">Policy Rate</th><th>Next Meeting</th><th>Latest Decision &amp; Guidance</th></tr>${CB.banks.map(b=>`<tr><td><b>${esc(b.bank)}</b></td><td class="r am"><b>${esc(b.rate)}</b></td><td class="mono">${esc(b.next)}</td><td class="mu">${esc(b.last)}</td></tr>`).join('')}</table></div>`:'<div class="warn">No central_banks.json</div>',CB?`<span>Updated ${CB.updated} · Manual</span>`:'')}
+      ${panel('Next-Meeting Market-Implied Odds','Hike / Hold / Cut %','Market-implied probabilities from interest-rate futures and swaps.','<div class="cv"><canvas id="c_cb_next"></canvas></div>',OD?`<span>Updated ${OD.updated} · Market-Implied</span>`:'')}
     </div>
-    <div style="margin-top:16px">
-      ${panel('Meeting-by-Meeting Rate Path & Fiscal Context','Select Central Bank','Inspect market-implied expectations alongside each country’s Government Debt-to-GDP and Inflation context.',
-        '<div id="cb_odds_box"></div>')}
-    </div>
+    <div style="margin-top:16px">${panel('Meeting-by-Meeting Rate Path & Fiscal Context','Select Central Bank','Inspect market-implied expectations alongside Debt-to-GDP and Inflation.','<div id="cb_odds_box"></div>')}</div>
     <div class="grid g2" style="margin-top:16px">
-      ${panel('B. US Treasury Yield Curve Analysis','6-Timeframe Interactive','Compare current yields against 1M, 3M, 6M, 9M, and 1Y ago to evaluate how bond markets are pricing policy and growth.',
-        `<div class="insight"><b>Curve Assessment:</b> ${curveNarr}</div>
-         <div class="bar" id="cb_curve_toggles">
-           <button class="pill on" data-tf="now">Now</button>
-           <button class="pill on" data-tf="m1">1 Month</button>
-           <button class="pill" data-tf="m3">3 Months</button>
-           <button class="pill" data-tf="m6">6 Months</button>
-           <button class="pill" data-tf="m9">9 Months</button>
-           <button class="pill on" data-tf="y1">1 Year</button>
-         </div>
-         <div class="cv"><canvas id="c_cb_curve6"></canvas></div>`,
-        '<span>Source: Federal Reserve (FRED DGS1–DGS30)</span><span>Actual</span>')}
-      ${panel('C. Central Bank Narrative & Fiscal Conditions','Monetary Policy Assessment','Synthesis of policy stance, inflation distance from target, and sovereign debt constraints.',
-        `<div class="prose">${NT?.narrative?.[1]?`<p><b>${esc(NT.narrative[1].title)}</b></p><p>${NT.narrative[1].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:'<p class="mu">Add central bank commentary in docs/manual/notes.json.</p>'}
-         <div class="insight" style="margin-top:12px"><b>Fiscal &amp; Debt Context:</b> High sovereign debt-to-GDP ratios (US ${getWorldVal(D,'debt','USA')?.val??'–'}%, Japan ${getWorldVal(D,'debt','JPN')?.val??'–'}%, UK ${getWorldVal(D,'debt','GBR')?.val??'–'}%) increase government interest expenses when policy rates stay restrictive, raising long-term bond term premiums.</div></div>`,
-        '<span>Source: World Bank Debt-to-GDP + Manual Narrative</span>')}
+      ${panel('B. US Treasury Yield Curve Analysis','6-Timeframe Interactive','Compare current yields against 1M, 3M, 6M, 9M, and 1Y ago.',`<div class="insight"><b>Curve Assessment:</b> ${curveNarr}</div><div class="bar" id="cb_curve_toggles"><button class="pill on" data-tf="now">Now</button><button class="pill on" data-tf="m1">1 Month</button><button class="pill" data-tf="m3">3 Months</button><button class="pill" data-tf="m6">6 Months</button><button class="pill" data-tf="m9">9 Months</button><button class="pill on" data-tf="y1">1 Year</button></div><div class="cv"><canvas id="c_cb_curve6"></canvas></div>`,'<span>Source: Federal Reserve (FRED)</span>')}
+      ${panel('C. Central Bank Narrative & Fiscal Conditions','Monetary Policy Assessment','Synthesis of policy stance and sovereign debt constraints.',`<div class="prose">${NT?.narrative?.[1]?`<p><b>${esc(NT.narrative[1].title)}</b></p><p>${NT.narrative[1].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:''}<div class="insight" style="margin-top:12px"><b>Fiscal Context:</b> Sovereign debt-to-GDP (US ${getWorldVal(D,'debt','USA')?.val??'–'}%, Japan ${getWorldVal(D,'debt','JPN')?.val??'–'}%, UK ${getWorldVal(D,'debt','GBR')?.val??'–'}%) increases government interest costs when rates stay restrictive.</div></div>`)}
     </div>
-    ${fmTbl?`<div style="margin-top:16px">${panel('Federal Reserve Rate Monitor Heatmap','Probability Distribution (%)','Market-implied probability of each target rate bucket across upcoming FOMC meetings.',fmTbl,'<span>Source: docs/manual/fedmon.json</span><span>Market-Implied</span>')}</div>`:''}`;
+    ${fmTbl?`<div style="margin-top:16px">${panel('Federal Reserve Rate Monitor Heatmap','Probability Distribution (%)','Market-implied probability of each target rate bucket.',fmTbl,'<span>Source: docs/manual/fedmon.json</span>')}</div>`:''}`;
 
-  // -------- SECTION 8 PREVIEW & SYSTEM --------
-  const secRows=[['xlk','Information Technology'],['xlf','Financials'],['xlv','Health Care'],['xle','Energy'],['xly','Consumer Discretionary'],['xlp','Consumer Staples'],['xli','Industrials'],['xlb','Materials'],['xlu','Utilities'],['xlre','Real Estate'],['xlc','Communication Services']].filter(x=>A[x[0]]);
-  const s8Html=panel('Section 8 — 11 GICS Sector Rotation','Live ETF Performance','Tracks capital rotation across all 11 US equity sectors via SPDR Sector ETFs.',perfTable(secRows,A,{}),'<span>Source: Yahoo Finance · Full Sector Rotation Matrix coming in Phase 3</span>');
+  // -------- SECTION 5: CURRENCIES --------
+  const fxRows=[['dxy','US Dollar Index (DXY)'],['eurusd','EUR / USD'],['gbpusd','GBP / USD'],['usdjpy','USD / JPY'],['usdchf','USD / CHF']].filter(x=>A[x[0]]);
+  const usRate=getWorldVal(D,'rates','USA')?.val;
+  const fxDiffs=[['EUR (ECB)','DEU'],['GBP (BoE)','GBR'],['JPY (BoJ)','JPN'],['CHF (SNB)','CHE'],['AUD (RBA)','AUS'],['CAD (BoC)','CAN']].map(([lbl,iso])=>{
+    const r=getWorldVal(D,'rates',iso)?.val, diff=(r!=null&&usRate!=null)?(r-usRate):null;
+    return `<tr><td><b>${lbl}</b></td><td class="r am">${r!=null?N(r)+'%':'–'}</td><td class="r mu">${usRate!=null?N(usRate)+'%':'–'}</td><td class="r ${diff>=0?'up':'dn'}">${diff!=null?(diff>=0?'+':'')+diff.toFixed(2)+'%':'–'}</td></tr>`;
+  }).join('');
+  const fxCot=(D?.cot?.rows||[]).filter(r=>/Dollar|EUR|JPY|GBP/i.test(r.name));
+  const fxAbove=A.dxy&&A.dxy.ma200&&A.dxy.last>A.dxy.ma200;
+  const s5Html=`
+    ${panel('Major Currencies & US Dollar Performance','Yahoo Finance Live','A rising US Dollar (DXY) tightens global financial conditions and usually puts downward pressure on commodities and foreign equities.',`<div class="insight ${fxAbove?'':'up'}"><b>FX Regime:</b> The US Dollar Index (DXY) at <b>${A.dxy?N(A.dxy.last,2):'–'}</b> is <b>${fxAbove?'above':'below'}</b> its 200-day average (${A.dxy?N(A.dxy.ma200,2):'–'}).</div>`+perfTable(fxRows,A,{dxy:2,eurusd:4,gbpusd:4,usdjpy:2,usdchf:4},true),'<span>Source: Yahoo Finance</span><span>Actual</span>')}
+    <div class="grid g2" style="margin-top:16px">
+      ${panel('Policy Rate Differentials vs. Federal Reserve','Carry Advantage','Positive spread = foreign central bank pays more than the Fed.',`<div class="sc"><table><tr><th>Currency / Bank</th><th class="r">Policy Rate</th><th class="r">US Fed Rate</th><th class="r">Spread vs. USD</th></tr>${fxDiffs}</table></div>`)}
+      ${panel('CFTC Currency Futures Positioning','Large Speculators','Weekly hedge-fund positioning on major CME currency futures.',fxCot.length?`<div class="sc"><table><tr><th>Contract</th><th class="r">Net Position</th><th class="r">Net % OI</th><th>Weekly Flow</th></tr>${fxCot.map(r=>{const n=r.long-r.short, p=n/r.oi*100;return `<tr><td><b>${esc(r.name)}</b></td><td class="r hi-am">${N(n,0)}</td><td class="r ${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(1)}%</td><td>${flowBadge(r)}</td></tr>`}).join('')}</table></div>`:'<div class="warn">No FX COT data available.</div>',D?.cot?`<span>CFTC Report: ${D.cot.date}</span>`:'')}
+    </div>`;
+
+  // -------- SECTION 6: FIXED INCOME --------
+  const hy=F.BAMLH0A0HYM2?.last, mv=D?.move?.last, fb=D?.funding?.last_bp;
+  const s6Html=`
+    <div class="grid g2">
+      ${panel('Corporate Credit Spreads','High-Yield vs Investment-Grade (%)','Extra yield corporate borrowers pay over safe US Treasuries.',`<div class="insight ${hy>=5?'dn':hy>=3.5?'':'up'}"><b>Credit Signal:</b> High-yield spreads are <b>${hy!=null?N(hy)+'%':'–'}</b> (${hy>=5?'stress territory':hy>=3.5?'elevated / widening':'tight and calm'}).</div><div class="cv"><canvas id="c_fi_credit"></canvas></div>`,'<span>Source: FRED</span>')}
+      ${panel('Bond Market Volatility','MOVE Index vs 200-Day Average','Measures implied volatility in US Treasuries.',`<div class="insight ${mv>110?'dn':mv>(D?.move?.ma200||0)?'':'up'}"><b>Volatility Signal:</b> MOVE at <b>${mv!=null?N(mv,1):'–'}</b> is ${mv>(D?.move?.ma200||0)?'above':'below'} its 200-day average (${D?.move?N(D.move.ma200,1):'–'}).</div><div class="cv"><canvas id="c_fi_move"></canvas></div>`,'<span>Source: Yahoo Finance (^MOVE)</span>')}
+      ${panel('Overnight Funding Stress','SOFR minus Fed Reserve Rate (bp)','Tracks short-term cash tightness between banks.',`<div class="insight ${fb>=10?'dn':fb>3?'':'up'}"><b>Plumbing Signal:</b> Overnight repo spread is <b>${fb!=null?(fb>=0?'+':'')+fb+' bp':'–'}</b>.</div><div class="cv"><canvas id="c_fi_fund"></canvas></div>`,'<span>Source: FRED (SOFR, IORB)</span>')}
+      ${panel('Fixed Income Narrative','Rates, Real Yields & Credit','How bond markets are pricing growth, inflation, and fiscal risk.',`<div class="prose">${NT?.narrative?.[2]?`<p><b>${esc(NT.narrative[2].title)}</b></p><p>${NT.narrative[2].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:''}</div>`)}
+    </div>`;
+
+  // -------- SECTION 7: EQUITIES --------
+  const eqUS=[['spx','S&P 500'],['ndx','Nasdaq 100'],['nasdaq','Nasdaq Composite'],['dow','Dow Jones'],['russell','Russell 2000'],['rsp','S&P Equal Weight (RSP)']].filter(x=>A[x[0]]);
+  const eqGl=[['eurostoxx','Euro Stoxx 50'],['dax','DAX (Germany)'],['ftse','FTSE 100 (UK)'],['nikkei','Nikkei 225 (Japan)'],['hangseng','Hang Seng (HK)'],['shanghai','Shanghai Composite'],['eem','MSCI Emerging Markets (EEM)']].filter(x=>A[x[0]]);
+  const rspSpread=(A.rsp?.m1!=null&&A.spx?.m1!=null)?(A.rsp.m1-A.spx.m1):null;
+  const iwmSpread=(A.iwm?.m1!=null&&A.spy?.m1!=null)?(A.iwm.m1-A.spy.m1):null;
+  const s7Html=`
+    <div class="insight ${rspSpread!=null&&rspSpread>=0?'up':'dn'}"><b>Equity Breadth:</b> Over the last month, Equal-Weight S&amp;P 500 (RSP) vs. S&amp;P 500 is <b>${rspSpread!=null?(rspSpread>=0?'+':'')+rspSpread.toFixed(1)+'%':'–'}</b>, and Small Caps (IWM) vs. SPY is <b>${iwmSpread!=null?(iwmSpread>=0?'+':'')+iwmSpread.toFixed(1)+'%':'–'}</b>. VIX sits at <b>${A.vix?N(A.vix.last,1):'–'}</b>.</div>
+    <div class="grid g2">${panel('US Equity Indices','Yahoo Finance Live','',perfTable(eqUS,A,{spx:0,ndx:0,nasdaq:0,dow:0,russell:0,rsp:2},true))}${panel('International & Emerging Equities','Yahoo Finance Live','',perfTable(eqGl,A,{eurostoxx:0,dax:0,ftse:0,nikkei:0,hangseng:0,shanghai:0,eem:2},true))}</div>
+    <div style="margin-top:16px">${panel('Equity Market Narrative','Earnings vs. Discount Rates','',`<div class="prose">${NT?.narrative?.[4]?`<p><b>${esc(NT.narrative[4].title)}</b></p><p>${NT.narrative[4].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:''}</div>`)}</div>`;
+
+  // -------- SECTION 8: SECTOR ROTATION --------
+  const secList=[['xle','Energy','Cyclical'],['xlk','Information Technology','Growth'],['xlf','Financials','Cyclical'],['xli','Industrials','Cyclical'],['xlb','Materials','Cyclical'],['xly','Consumer Discretionary','Cyclical'],['xlc','Communication Services','Growth'],['xlv','Health Care','Defensive'],['xlp','Consumer Staples','Defensive'],['xlu','Utilities','Defensive'],['xlre','Real Estate','Rate-Sensitive']].filter(x=>A[x[0]]);
+  const spyM1=A.spy?.m1??0, spyYtd=A.spy?.ytd??0;
+  const secRelTbl=`<div class="sc"><table><tr><th>Sector (ETF)</th><th>Group</th><th>Trend</th><th class="r">1-Month</th><th class="r">vs SPY (1M)</th><th class="r">YTD</th><th class="r">vs SPY (YTD)</th></tr>${secList.map(([k,l,g])=>{const a=A[k], r1=a.m1!=null?a.m1-spyM1:null, ry=a.ytd!=null?a.ytd-spyYtd:null;return `<tr><td><b>${esc(l)}</b> <span class="mu mono">${k.toUpperCase()}</span></td><td><span class="badge">${g}</span></td><td>${trendBadge(a)}</td>${heatP(a.m1,1,10)}${heatP(r1,1,8)}${heatP(a.ytd,1,25)}${heatP(ry,1,15)}</tr>`}).join('')}</table></div>`;
+  const manSecTbl=NT?.sectors?`<div class="sc"><table><tr><th>Sector</th><th>Regime</th><th class="r">Weight</th><th class="r">Forward P/E</th><th>Implication</th></tr>${NT.sectors.map(s=>{const cl=s.badge.includes('▲')?'b-up':s.badge.includes('▼')?'b-dn':'b-am';return `<tr><td><b>${esc(s.sector)}</b></td><td><span class="badge ${cl}">${esc(s.badge.replace(/Headwind/g,'Downward Pressure').replace(/Tailwind/g,'Upward Support'))}</span></td><td class="r">${esc(s.weight)}</td><td class="r">${esc(s.fwd_pe)}</td><td class="mu">${esc(s.implication)}</td></tr>`}).join('')}</table></div>`:'';
+  const s8Html=`<div class="grid g21">${panel('11 GICS Sector Relative Strength vs. S&P 500','Live ETFs','',secRelTbl)}${panel('1-Month Sector Rotation Bar','Sorted Performance (%)','','<div class="cv" style="height:360px"><canvas id="c_sec_bar"></canvas></div>')}</div>${manSecTbl?`<div style="margin-top:16px">${panel('Sector Valuations & Macro Implications','Manual Research','',manSecTbl)}</div>`:''}`;
+
+  // -------- SECTION 9: COMMODITIES --------
+  const cmRows=[['gold','Gold (Precious)'],['silver','Silver (Precious)'],['copper','Copper (Industrial)'],['oil','WTI Crude Oil (Energy)'],['brent','Brent Crude Oil (Energy)'],['natgas','Natural Gas (Energy)']].filter(x=>A[x[0]]);
+  const cgDrop=D?.ratios?.cg_peak?((D.ratios.cg_now/D.ratios.cg_peak-1)*100):0;
+  const s9Html=`${panel('Global Commodities Performance','Precious, Industrial & Energy','',perfTable(cmRows,A,{gold:0,silver:2,copper:3,oil:2,brent:2,natgas:3},true))}<div class="grid g2" style="margin-top:16px">${panel('Macro Commodity Ratios','Copper/Gold (x1000) & Gold/Silver','',`<div class="insight ${cgDrop<-8?'dn':''}"><b>Ratio Read:</b> Copper/Gold is <b>${D?.ratios?D.ratios.cg_now:'–'}</b> (${cgDrop.toFixed(1)}% from peak). Gold/Silver sits at <b>${D?.ratios?D.ratios.gs_now:'–'}</b>.</div><div class="cv"><canvas id="c_cm_ratio"></canvas></div>`)}${panel('Commodity Market Narrative','Growth & Inflation Signals','',`<div class="prose">${NT?.narrative?.[3]?`<p><b>${esc(NT.narrative[3].title)}</b></p><p>${NT.narrative[3].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:''}</div>`)}</div>`;
+
+  // -------- SECTION 10: CRYPTO --------
+  const crRows=[['btc','Bitcoin (BTC)'],['eth','Ethereum (ETH)']].filter(x=>A[x[0]]);
+  const s10Html=`<div class="insight ${A.btc&&A.btc.from_hi<-20?'dn':'up'}"><b>Crypto &amp; Liquidity Regime:</b> Bitcoin trades at <b>$${A.btc?N(A.btc.last,0):'–'}</b> (${A.btc?A.btc.from_hi+'% from 52-week high':'–'}). US Net Liquidity sits at <b>${D?.liquidity?'$'+N(D.liquidity.last,0)+'B':'–'}</b> and 10-year real yields at <b>${F.DFII10?N(F.DFII10.last)+'%':'–'}</b>.</div>${panel('Digital Assets Performance','Yahoo Finance Live','',perfTable(crRows,A,{btc:0,eth:0},true))}`;
+
+  // -------- SECTION 11: SENTIMENT & POSITIONING --------
+  const ct=D?.cot;
+  const s11Html=`
+    <div class="grid g2">
+      <div class="rel-card"><h4>Equity Volatility (VIX) <span class="badge ${A.vix?.last>=25?'b-dn':A.vix?.last>=18?'b-am':'b-up'}">${A.vix?(A.vix.last>=25?'High Fear':A.vix.last>=18?'Elevated':'Calm'):'–'}</span></h4><p>Measures 30-day expected volatility in the S&amp;P 500.</p><div class="rel-metrics"><span>Last: ${A.vix?N(A.vix.last,1):'–'}</span><span>1M: ${A.vix?.m1!=null?(A.vix.m1>=0?'+':'')+A.vix.m1+'%':'–'}</span></div></div>
+      <div class="rel-card"><h4>Bond Volatility (MOVE) <span class="badge ${mv>110?'b-dn':mv>(D?.move?.ma200||0)?'b-am':'b-up'}">${mv?(mv>110?'Stress':mv>(D?.move?.ma200||0)?'Elevated':'Calm'):'–'}</span></h4><p>Measures expected swings in US Treasury yields.</p><div class="rel-metrics"><span>Last: ${mv!=null?N(mv,1):'–'}</span><span>200D Avg: ${D?.move?N(D.move.ma200,1):'–'}</span></div></div>
+    </div>
+    <div class="grid g12" style="margin-top:16px">
+      ${ct&&ct.rows?.length?panel('Speculator Split (CFTC COT)','Long vs Short','','<div id="cot_pills" class="bar"></div><div class="cv sm"><canvas id="c_cot_donut"></canvas></div><div id="cot_meta" class="insight" style="margin-top:10px;margin-bottom:0"></div>',`<span>CFTC Report: ${ct.date}</span>`):panel('Speculator Split','','','<div class="warn">No COT data.</div>')}
+      ${ct&&ct.rows?.length?panel('CFTC Commitments of Traders','Non-Commercial Futures','',`<div class="sc"><table><tr><th>Contract</th><th class="r">Open Int.</th><th class="r">Long</th><th class="r">Short</th><th class="r">Net Pos</th><th class="r">Net % OI</th><th>Weekly Flow</th></tr>${ct.rows.map(r=>{const n=r.long-r.short, p=n/r.oi*100, cr=Math.abs(p)>=25?' <span class="badge b-am">Crowded</span>':'';return `<tr><td><b>${esc(r.name)}</b>${cr}</td><td class="r">${N(r.oi,0)}</td><td class="r up">${N(r.long,0)}</td><td class="r dn">${N(r.short,0)}</td><td class="r hi-am">${N(n,0)}</td><td class="r ${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(1)}%</td><td>${flowBadge(r)}</td></tr>`}).join('')}</table></div>`):''}
+    </div>
+    ${CAL?`<div style="margin-top:16px">${panel('Economic Event Calendar','Greenwich Mean Time','',`<div id="calbox"></div>`,`<span>Updated ${CAL.updated}</span>`)}</div>`:''}`;
+
+  // =========================================================================
+  // SECTION 12 — GLOBAL MACRO OUTLOOK & INVESTMENT STRATEGY
+  // =========================================================================
+  const ecoReg=mac.gdp_qoq_saar>=2?(mac.unrate>=4.3?'Late-Cycle Slowdown':'Expansion (Late-Cycle)'):mac.gdp_qoq_saar<0?'Contraction':'Slowdown';
+  const ecoCls=ecoReg.includes('Expansion')?'up':ecoReg.includes('Contraction')?'dn':'';
+  const infReg=mac.core_pce_yoy>3.0?(mac.cpi_yoy<mac.cpi_yoy_prev?'Sticky / Decelerating':'Reaccelerating'):'Stabilizing Near Target';
+  const infCls=infReg.includes('Reaccelerating')?'dn':infReg.includes('Stabilizing')?'up':'';
+  const liqReg=liqChg1m==null?'Neutral':liqChg1m>30?'Expanding':liqChg1m<-30?'Contracting':'Neutral / Flat';
+  const liqCls=liqReg==='Expanding'?'up':liqReg==='Contracting'?'dn':'';
+  const mktReg=(A.vix?.last>=24||hy>=4.5)?'Risk-Off':(A.vix?.last<=16&&hy<3.5)?'Risk-On':'Neutral / Selective';
+  const mktCls=mktReg==='Risk-On'?'up':mktReg==='Risk-Off'?'dn':'';
+
+  const convTbl=NT?.conviction?`<div class="sc"><table><tr><th>Region / Asset / Sector</th><th>Stance</th><th>Conviction</th><th>Macro Reasoning</th><th>Change Trigger</th></tr>${NT.conviction.map(c=>{const cl=c.stance.includes('Overweight')?'b-up':c.stance.includes('Underweight')?'b-dn':'b-am';return `<tr><td><b>${esc(c.item)}</b></td><td><span class="badge ${cl}">${esc(c.stance)}</span></td><td class="mono">${esc(c.confidence)}</td><td class="mu">${esc(c.rationale)}</td><td class="mu">${esc(c.trigger||'–')}</td></tr>`}).join('')}</table></div>`:'<div class="warn">Add conviction matrix in docs/manual/notes.json</div>';
+
+  const scenText=NT?.narrative?.[6]?.text||'';
+  const s12Html=`
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="regime ${ecoCls}"><small>A · Economic Regime</small><strong>${ecoReg}</strong><p>Real GDP ${N(mac.gdp_qoq_saar)}% (SAAR) · Unemployment ${N(mac.unrate,1)}%.</p></div>
+      <div class="regime ${infCls}"><small>B · Inflation Regime</small><strong>${infReg}</strong><p>Headline CPI ${N(mac.cpi_yoy)}% (prev ${N(mac.cpi_yoy_prev)}%) · Core PCE ${N(mac.core_pce_yoy)}%.</p></div>
+      <div class="regime ${liqCls}"><small>C · Liquidity Regime</small><strong>${liqReg}</strong><p>US Net Liquidity ${D?.liquidity?'$'+N(D.liquidity.last,0)+'B':'–'} · Financial Cond. ${F.NFCI?N(F.NFCI.last,3):'–'}.</p></div>
+      <div class="regime ${mktCls}"><small>D · Market Regime</small><strong>${mktReg}</strong><p>VIX ${A.vix?N(A.vix.last,1):'–'} · High-Yield Spread ${hy!=null?N(hy)+'%':'–'}.</p></div>
+    </div>
+    ${panel('E. Macro Scenarios (Bull / Base / Bear)','Strategic Framework','Synthesizes the evidence across all preceding sections into actionable scenario triggers.',`<div class="prose">${scenText?`<p>${scenText.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:'<p class="mu">Add scenarios in docs/manual/notes.json.</p>'}</div>`,NT?`<span>Source: Automated Regime Engine + docs/manual/notes.json (${NT.updated})</span>`:'')}
+    <div style="margin-top:16px">${panel('F & G. Asset-Class, Regional & Sector Investment Implications','Conviction Matrix','Portfolio stances derived from growth, inflation, liquidity, and valuation evidence.',convTbl)}</div>`;
+
+  // =========================================================================
+  // SECTION 13 — TRADE IDEAS & LIVE MONITORING ENGINE
+  // =========================================================================
+  const s13Html=`
+    <div class="bar" id="trade_filters">
+      <button class="pill on" data-fd="All">All Directions</button><button class="pill" data-fd="Long">Long</button><button class="pill" data-fd="Short">Short</button>
+      <span style="width:10px"></span>
+      <button class="pill on" data-fs="All">All Statuses</button><button class="pill" data-fs="Actionable">Actionable</button><button class="pill" data-fs="Developing">Developing</button><button class="pill" data-fs="Watchlist">Watchlist</button>
+      <span style="width:10px"></span>
+      <button class="pill on" data-fc="All">All Conviction</button><button class="pill" data-fc="High">High</button><button class="pill" data-fc="Medium">Medium</button><button class="pill" data-fc="Low">Low</button>
+    </div>
+    <div id="trades_box" class="grid g2"></div>`;
+
+  // -------- SYSTEM --------
   const sSysHtml=panel('Data Pipeline & Freshness','Automated + Manual','',`<div class="sc"><table><tr><th>Feed</th><th>Status</th><th class="r">Latest Observation</th></tr>${Object.entries(st).map(([k,v])=>`<tr><td class="mono"><b>${esc(k)}</b></td><td><span class="badge ${v.ok?'b-up':'b-dn'}">${v.ok?'LIVE':'ERROR'}</span></td><td class="r mu">${esc(v.obs||v.error||'–')}</td></tr>`).join('')}</table></div>`);
-  const placeholder=(num,name,phase)=>`<div class="panel"><div class="ph"><h3>Section ${num} — ${name} <em>[Scheduled: ${phase}]</em></h3></div><div class="pb"><p class="mu">Wired into the 13-section architecture and sharing your live <code>data.json</code> pipeline. Ready to build in <b>${phase}</b>.</p></div></div>`;
 
   document.getElementById('app').innerHTML=
-    `<div class="view on" id="v-s1">${s1Html}</div>`+
-    `<div class="view" id="v-s2">${s2Html}</div>`+
-    `<div class="view" id="v-s3">${s3Html}</div>`+
-    `<div class="view" id="v-s4">${s4Html}</div>`+
-    `<div class="view" id="v-s5">${placeholder(5,'Currencies & Foreign Exchange','Phase 3')}</div>`+
-    `<div class="view" id="v-s6">${placeholder(6,'Fixed Income & Bond Markets','Phase 3')}</div>`+
-    `<div class="view" id="v-s7">${placeholder(7,'Equity Markets','Phase 3')}</div>`+
-    `<div class="view" id="v-s8">${s8Html}</div>`+
-    `<div class="view" id="v-s9">${placeholder(9,'Commodities','Phase 3')}</div>`+
-    `<div class="view" id="v-s10">${placeholder(10,'Cryptocurrency Markets','Phase 3')}</div>`+
-    `<div class="view" id="v-s11">${placeholder(11,'Market Sentiment & Positioning','Phase 3')}</div>`+
-    `<div class="view" id="v-s12">${placeholder(12,'Global Macro Outlook & Strategy','Phase 4')}</div>`+
-    `<div class="view" id="v-s13">${placeholder(13,'Trade Ideas & Monitoring','Phase 4')}</div>`+
-    `<div class="view" id="v-sys">${sSysHtml}</div>`;
+    `<div class="view on" id="v-s1">${s1Html}</div><div class="view" id="v-s2">${s2Html}</div><div class="view" id="v-s3">${s3Html}</div><div class="view" id="v-s4">${s4Html}</div>`+
+    `<div class="view" id="v-s5">${s5Html}</div><div class="view" id="v-s6">${s6Html}</div><div class="view" id="v-s7">${s7Html}</div><div class="view" id="v-s8">${s8Html}</div>`+
+    `<div class="view" id="v-s9">${s9Html}</div><div class="view" id="v-s10">${s10Html}</div><div class="view" id="v-s11">${s11Html}</div>`+
+    `<div class="view" id="v-s12">${s12Html}</div><div class="view" id="v-s13">${s13Html}</div><div class="view" id="v-sys">${sSysHtml}</div>`;
 
-  // -------- SECTION 1: WORLD MAP --------
+  // -------- INTERACTIVE TRADE ENGINE (SECTION 13) --------
+  let fDir='All', fStat='All', fConv='All';
+  const tradeList=TR?.trades||[
+    ...(NT?.bullish||[]).map((x,i)=>({id:'B'+i,instrument:x.title,asset_key:'',asset_class:'Macro Idea',region:'Global',direction:'Long',horizon:x.horizon,conviction:x.confidence,status:'Developing',thesis:x.expression,evidence:x.evidence,execution:x.invalidation})),
+    ...(NT?.bearish||[]).map((x,i)=>({id:'S'+i,instrument:x.title,asset_key:'',asset_class:'Macro Idea',region:'Global',direction:'Short',horizon:x.horizon,conviction:x.confidence,status:'Developing',thesis:x.expression,evidence:x.evidence,execution:x.invalidation}))
+  ];
+  const renderTrades=()=>{
+    const box=document.getElementById('trades_box');
+    const items=tradeList.filter(t=>(fDir==='All'||t.direction===fDir)&&(fStat==='All'||t.status===fStat)&&(fConv==='All'||t.conviction.includes(fConv)));
+    if(!items.length){box.innerHTML='<div class="warn">No trade ideas match the selected filters.</div>';return;}
+    box.innerHTML=items.map(t=>{
+      const live=t.asset_key&&A[t.asset_key]?A[t.asset_key].last:null;
+      const isLong=t.direction==='Long';
+      const pnl=(live!=null&&t.entry)?((isLong?(live/t.entry-1):(1-live/t.entry))*100):null;
+      const toTgt=(live!=null&&t.target)?((isLong?(t.target/live-1):(1-t.target/live))*100):null;
+      const toInv=(live!=null&&t.invalidation)?((isLong?(t.invalidation/live-1):(1-t.invalidation/live))*100):null;
+      const stCls=t.status==='Actionable'?'b-up':t.status==='Developing'?'b-am':'';
+      return `<div class="trade-card ${isLong?'':'sh'}">
+        <div class="trade-head">
+          <div><h4>${esc(t.instrument)}</h4><div class="mu" style="font-size:11.5px;margin-top:2px">${esc(t.asset_class)} · ${esc(t.region)} · ${esc(t.horizon)}</div></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge ${isLong?'b-up':'b-dn'}">${esc(t.direction)}</span><span class="badge ${stCls}">${esc(t.status)}</span><span class="badge">${esc(t.conviction)}</span></div>
+        </div>
+        ${(t.entry||live!=null)?`<div class="trade-stats">
+          <div><small>Live Price</small><b>${live!=null?N(live,live>100?1:2):'–'}</b></div>
+          <div><small>Entry</small><b>${t.entry!=null?N(t.entry,t.entry>100?1:2):'–'}</b></div>
+          <div><small>Live P&amp;L</small><b class="${pnl==null?'mu':pnl>=0?'up':'dn'}">${pnl!=null?(pnl>=0?'+':'')+pnl.toFixed(1)+'%':'–'}</b></div>
+          <div><small>To Target</small><b class="up">${toTgt!=null?(toTgt>=0?'+':'')+toTgt.toFixed(1)+'%':'–'}</b></div>
+          <div><small>To Invalidation</small><b class="dn">${toInv!=null?(toInv>=0?'+':'')+toInv.toFixed(1)+'%':'–'}</b></div>
+        </div>`:''}
+        <div style="font-size:12.5px;color:#cbd5e1"><b>Thesis:</b> ${esc(t.thesis)}</div>
+        <div style="font-size:12.5px;color:#cbd5e1"><b>Supporting Evidence:</b> ${esc(t.evidence)}</div>
+        <div style="font-size:12.5px;color:var(--mu)"><b>Execution &amp; Risk:</b> ${esc(t.execution)}</div>
+      </div>`;
+    }).join('');
+  };
+  document.querySelectorAll('#trade_filters [data-fd]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#trade_filters [data-fd]').forEach(x=>x.classList.remove('on'));b.classList.add('on');fDir=b.dataset.fd;renderTrades()});
+  document.querySelectorAll('#trade_filters [data-fs]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#trade_filters [data-fs]').forEach(x=>x.classList.remove('on'));b.classList.add('on');fStat=b.dataset.fs;renderTrades()});
+  document.querySelectorAll('#trade_filters [data-fc]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#trade_filters [data-fc]').forEach(x=>x.classList.remove('on'));b.classList.add('on');fConv=b.dataset.fc;renderTrades()});
+  renderTrades();
+
+  // -------- WORLD MAP --------
   let mapInd='inflation', mapReg='All', sortAsc=false;
   const renderMap=()=>{
-    const wm=D?.world_map?.[mapInd];
-    if(!wm||typeof Plotly==='undefined'){document.getElementById('world_map').innerHTML='<div class="warn">World Map data unavailable.</div>';return;}
+    const wm=D?.world_map?.[mapInd]; if(!wm||typeof Plotly==='undefined')return;
     const list=wm.countries.filter(c=>mapReg==='All'||c.region===mapReg).sort((a,b)=>sortAsc?a.val-b.val:b.val-a.val);
     document.getElementById('map_source_foot').textContent=`Indicator: ${wm.label} · Source: ${wm.source} · Classification: ${wm.type}`;
-    const showDetail=c=>{
-      const diff=(c.prev!=null)?(c.val-c.prev):null;
-      document.getElementById('country_detail').innerHTML=`<div><b style="font-size:15px;color:#fff">${esc(c.name)}</b> <span class="badge">${esc(c.region)}</span><div class="mu" style="font-size:11.5px;margin-top:2px">Observation Date: ${esc(c.date)} · ${esc(wm.source)}</div></div><div style="text-align:right"><b class="am mono" style="font-size:18px">${N(c.val,2)}%</b><div class="mu mono" style="font-size:11.5px">Prev: ${c.prev!=null?N(c.prev,2)+'%':'–'} ${diff!=null?`(${diff>=0?'+':''}${diff.toFixed(2)})`:''}</div></div>`;
-    };
-    Plotly.newPlot('world_map',[{
-      type:'choropleth', locations:list.map(c=>c.iso), z:list.map(c=>c.val), text:list.map(c=>c.name),
-      colorscale:mapInd==='gdp'?[[0,'#f43f5e'],[0.4,'#1e293b'],[1,'#00c48c']]:[[0,'#00c48c'],[0.5,'#f59e0b'],[1,'#f43f5e']],
-      marker:{line:{color:'#1e2533',width:0.6}}, colorbar:{thickness:12,len:0.7,tickfont:{color:'#9aa7bc',size:10},outlinewidth:0},
-      hovertemplate:'<b>%{text}</b><br>'+wm.label+': %{z:.2f}%<extra></extra>'
-    }],{
-      paper_bgcolor:'#10131a', plot_bgcolor:'#10131a', margin:{t:5,b:5,l:5,r:5},
-      geo:{bgcolor:'#10131a',showframe:false,showcoastlines:true,coastlinecolor:'#2a3344',showcountries:true,countrycolor:'#1e2533',landcolor:'#151b26',projection:{type:'natural earth'}}
-    },{responsive:true,displayModeBar:false});
+    const showDetail=c=>{const diff=c.prev!=null?c.val-c.prev:null;document.getElementById('country_detail').innerHTML=`<div><b style="font-size:15px;color:#fff">${esc(c.name)}</b> <span class="badge">${esc(c.region)}</span><div class="mu" style="font-size:11.5px;margin-top:2px">Observation Date: ${esc(c.date)} · ${esc(wm.source)}</div></div><div style="text-align:right"><b class="am mono" style="font-size:18px">${N(c.val,2)}%</b><div class="mu mono" style="font-size:11.5px">Prev: ${c.prev!=null?N(c.prev,2)+'%':'–'} ${diff!=null?`(${diff>=0?'+':''}${diff.toFixed(2)})`:''}</div></div>`;};
+    Plotly.newPlot('world_map',[{type:'choropleth',locations:list.map(c=>c.iso),z:list.map(c=>c.val),text:list.map(c=>c.name),colorscale:mapInd==='gdp'?[[0,'#f43f5e'],[0.4,'#1e293b'],[1,'#00c48c']]:[[0,'#00c48c'],[0.5,'#f59e0b'],[1,'#f43f5e']],marker:{line:{color:'#1e2533',width:0.6}},colorbar:{thickness:12,len:0.7,tickfont:{color:'#9aa7bc',size:10},outlinewidth:0},hovertemplate:'<b>%{text}</b><br>'+wm.label+': %{z:.2f}%<extra></extra>'}],{paper_bgcolor:'#10131a',plot_bgcolor:'#10131a',margin:{t:5,b:5,l:5,r:5},geo:{bgcolor:'#10131a',showframe:false,showcoastlines:true,coastlinecolor:'#2a3344',showcountries:true,countrycolor:'#1e2533',landcolor:'#151b26',projection:{type:'natural earth'}}},{responsive:true,displayModeBar:false});
     document.getElementById('world_map').on('plotly_click',ev=>{const f=list.find(c=>c.iso===ev.points?.[0]?.location);if(f)showDetail(f)});
     document.getElementById('map_table').innerHTML=`<table><tr><th>Country</th><th class="r sort" id="mapSort">Value ${sortAsc?'▲':'▼'}</th><th class="r">Prev</th><th class="r">Date</th></tr>${list.slice(0,40).map(c=>`<tr style="cursor:pointer" data-iso="${c.iso}"><td><b>${esc(c.name)}</b></td><td class="r am"><b>${N(c.val,2)}%</b></td><td class="r mu">${c.prev!=null?N(c.prev,2)+'%':'–'}</td><td class="r mu">${esc(c.date)}</td></tr>`).join('')}</table>`;
     document.getElementById('mapSort').onclick=()=>{sortAsc=!sortAsc;renderMap()};
@@ -425,105 +447,90 @@ function initApp(D,CB,OD,CAL,FM,NT){
   document.querySelectorAll('#map_reg_bar [data-r]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#map_reg_bar [data-r]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mapReg=b.dataset.r;renderMap()});
   renderMap();
 
-  // -------- REUSABLE 6-TIMEFRAME CURVE BUILDER --------
+  // -------- 6-TIMEFRAME CURVES --------
   const tfMeta={now:['Now','#f59e0b',2.4],m1:['1 Month Ago','#00c48c',1.8],m3:['3 Months Ago','#38bdf8',1.6],m6:['6 Months Ago','#a78bfa',1.6],m9:['9 Months Ago','#f472b6',1.6],y1:['1 Year Ago','#94a3b8',1.8]};
-  function bindCurve(canvasId, toggleWrapId){
+  function bindCurve(cid,tid){
     const active=new Set(['now','m1','y1']);
-    const draw=()=>{
-      if(!D?.curve?.length)return;
-      const ds=[...active].map(tf=>({label:tfMeta[tf][0],data:D.curve.map(x=>x[tf]),borderColor:tfMeta[tf][1],borderWidth:tfMeta[tf][2],tension:.25,pointRadius:2,spanGaps:true}));
-      mkChart(canvasId,{type:'line',data:{labels:D.curve.map(x=>x.t),datasets:ds},options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>v+'%'}}},plugins:{legend:{labels:{boxWidth:10}}}}});
-    };
-    document.querySelectorAll(`#${toggleWrapId} .pill`).forEach(b=>b.onclick=()=>{
-      const tf=b.dataset.tf;
-      if(active.has(tf)&&active.size>1){active.delete(tf);b.classList.remove('on')}
-      else{active.add(tf);b.classList.add('on')}
-      draw();
-    });
+    const draw=()=>{if(!D?.curve?.length)return;mkChart(cid,{type:'line',data:{labels:D.curve.map(x=>x.t),datasets:[...active].map(tf=>({label:tfMeta[tf][0],data:D.curve.map(x=>x[tf]),borderColor:tfMeta[tf][1],borderWidth:tfMeta[tf][2],tension:.25,pointRadius:2,spanGaps:true}))},options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>v+'%'}}},plugins:{legend:{labels:{boxWidth:10}}}}})};
+    document.querySelectorAll(`#${tid} .pill`).forEach(b=>b.onclick=()=>{const tf=b.dataset.tf;if(active.has(tf)&&active.size>1){active.delete(tf);b.classList.remove('on')}else{active.add(tf);b.classList.add('on')}draw()});
     return draw;
   }
-  const drawOvCurve=bindCurve('c_curve6','curve_toggles');
-  const drawCbCurve=bindCurve('c_cb_curve6','cb_curve_toggles');
+  const drawOvCurve=bindCurve('c_curve6','curve_toggles'), drawCbCurve=bindCurve('c_cb_curve6','cb_curve_toggles');
   drawOvCurve();
 
-  // -------- SECTION 3: MACROECONOMICS BY REGION --------
+  // -------- SECTION 3 MACRO REGIONS --------
   const renderMacroRegion=iso=>{
     const box=document.getElementById('macro_region_body');
     if(iso==='USA'){
-      const gTbl=`<div class="sc"><table><tr><th>Growth &amp; Activity</th><th class="r">Latest</th><th class="r">Previous</th><th>Source</th></tr>
-        <tr><td><b>Real GDP (Quarterly, Annualized)</b></td><td class="r am"><b>${N(mac.gdp_qoq_saar)}%</b></td><td class="r mu">${N(mac.gdp_prev_saar)}%</td><td class="mu">FRED GDPC1</td></tr>
-        <tr><td><b>Real GDP (Annual)</b></td><td class="r am"><b>${N(mac.gdp_yoy)}%</b></td><td class="r mu">–</td><td class="mu">FRED GDPC1</td></tr>
-        <tr><td><b>M2 Money Supply (Annual)</b></td><td class="r am"><b>${N(mac.m2_yoy)}%</b></td><td class="r mu">–</td><td class="mu">FRED M2SL</td></tr>
-        <tr><td><b>Financial Conditions Index</b></td><td class="r am"><b>${F.NFCI?N(F.NFCI.last,3):'–'}</b></td><td class="r mu">${F.NFCI?N(F.NFCI.m1,3):'–'}</td><td class="mu">FRED NFCI</td></tr>
-      </table></div>`;
-      const iTbl=`<div class="sc"><table><tr><th>Inflation &amp; Labor</th><th class="r">Latest</th><th class="r">Previous</th><th>Source</th></tr>
-        <tr><td><b>Headline Consumer Inflation (Annual)</b></td><td class="r am"><b>${N(mac.cpi_yoy)}%</b></td><td class="r mu">${N(mac.cpi_yoy_prev)}%</td><td class="mu">FRED CPIAUCSL</td></tr>
-        <tr><td><b>Headline Consumer Inflation (Monthly)</b></td><td class="r am"><b>${N(mac.cpi_mom)}%</b></td><td class="r mu">–</td><td class="mu">FRED CPIAUCSL</td></tr>
-        <tr><td><b>Core PCE Inflation (Annual)</b></td><td class="r am"><b>${N(mac.core_pce_yoy)}%</b></td><td class="r mu">${N(mac.core_pce_yoy_prev)}%</td><td class="mu">FRED PCEPILFE</td></tr>
-        <tr><td><b>Producer Prices (Annual)</b></td><td class="r am"><b>${N(mac.ppi_yoy)}%</b></td><td class="r mu">–</td><td class="mu">FRED PPIACO</td></tr>
-        <tr><td><b>Unemployment Rate</b></td><td class="r am"><b>${N(mac.unrate,1)}%</b></td><td class="r mu">${N(mac.unrate_prev,1)}%</td><td class="mu">FRED UNRATE</td></tr>
-      </table></div>`;
+      const gTbl=`<div class="sc"><table><tr><th>Growth &amp; Activity</th><th class="r">Latest</th><th class="r">Previous</th><th>Source</th></tr><tr><td><b>Real GDP (Quarterly, Annualized)</b></td><td class="r am"><b>${N(mac.gdp_qoq_saar)}%</b></td><td class="r mu">${N(mac.gdp_prev_saar)}%</td><td class="mu">FRED GDPC1</td></tr><tr><td><b>Real GDP (Annual)</b></td><td class="r am"><b>${N(mac.gdp_yoy)}%</b></td><td class="r mu">–</td><td class="mu">FRED GDPC1</td></tr><tr><td><b>M2 Money Supply (Annual)</b></td><td class="r am"><b>${N(mac.m2_yoy)}%</b></td><td class="r mu">–</td><td class="mu">FRED M2SL</td></tr><tr><td><b>Financial Conditions Index</b></td><td class="r am"><b>${F.NFCI?N(F.NFCI.last,3):'–'}</b></td><td class="r mu">${F.NFCI?N(F.NFCI.m1,3):'–'}</td><td class="mu">FRED NFCI</td></tr></table></div>`;
+      const iTbl=`<div class="sc"><table><tr><th>Inflation &amp; Labor</th><th class="r">Latest</th><th class="r">Previous</th><th>Source</th></tr><tr><td><b>Headline Consumer Inflation (Annual)</b></td><td class="r am"><b>${N(mac.cpi_yoy)}%</b></td><td class="r mu">${N(mac.cpi_yoy_prev)}%</td><td class="mu">FRED CPIAUCSL</td></tr><tr><td><b>Core PCE Inflation (Annual)</b></td><td class="r am"><b>${N(mac.core_pce_yoy)}%</b></td><td class="r mu">${N(mac.core_pce_yoy_prev)}%</td><td class="mu">FRED PCEPILFE</td></tr><tr><td><b>Producer Prices (Annual)</b></td><td class="r am"><b>${N(mac.ppi_yoy)}%</b></td><td class="r mu">–</td><td class="mu">FRED PPIACO</td></tr><tr><td><b>Unemployment Rate</b></td><td class="r am"><b>${N(mac.unrate,1)}%</b></td><td class="r mu">${N(mac.unrate_prev,1)}%</td><td class="mu">FRED UNRATE</td></tr></table></div>`;
       const narr=NT?.narrative?.[0]?`<p><b>${esc(NT.narrative[0].title)}</b></p><p>${NT.narrative[0].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:'';
-      const contra=NT?.narrative?.[5]?`<div class="insight" style="margin-top:10px"><b>Contradicting Evidence &amp; Data Checks:</b> ${NT.narrative[5].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</div>`:'';
-      box.innerHTML=`<div class="grid g2">${panel('A & D. Growth, Liquidity & Financial Conditions','United States · Actual', 'Real output, money supply growth, and financial conditions.',gTbl)}${panel('B & C. Inflation & Employment','United States · Actual','Consumer inflation, Fed-preferred Core PCE, wholesale prices, and unemployment.',iTbl)}</div><div style="margin-top:16px">${panel('E. US Economic Narrative & Assessment','Evidence-Based Synthesis','Connects growth, inflation, and labor trends while flagging contradicting signals.',`<div class="prose">${narr}${contra}</div>`)}</div>`;
+      box.innerHTML=`<div class="grid g2">${panel('A & D. Growth & Financial Conditions','United States · Actual','',gTbl)}${panel('B & C. Inflation & Employment','United States · Actual','',iTbl)}</div><div style="margin-top:16px">${panel('E. US Economic Narrative','Evidence-Based Synthesis','',`<div class="prose">${narr}</div>`)}</div>`;
     } else {
       const names={DEU:'Eurozone (Germany Proxy)',GBR:'United Kingdom',JPN:'Japan',CHE:'Switzerland',CHN:'China'};
       const inf=getWorldVal(D,'inflation',iso), gdp=getWorldVal(D,'gdp',iso), un=getWorldVal(D,'unemployment',iso), dbt=getWorldVal(D,'debt',iso), rt=getWorldVal(D,'rates',iso);
-      const tbl=`<div class="sc"><table><tr><th>Indicator</th><th class="r">Latest</th><th class="r">Previous</th><th class="r">Observation Date</th><th>Source</th></tr>
-        <tr><td><b>GDP Growth (Annual)</b></td><td class="r am"><b>${gdp?N(gdp.val)+'%':'Unavailable'}</b></td><td class="r mu">${gdp&&gdp.prev!=null?N(gdp.prev)+'%':'–'}</td><td class="r mu">${gdp?esc(gdp.date):'–'}</td><td class="mu">World Bank</td></tr>
-        <tr><td><b>Inflation Rate (Annual)</b></td><td class="r am"><b>${inf?N(inf.val)+'%':'Unavailable'}</b></td><td class="r mu">${inf&&inf.prev!=null?N(inf.prev)+'%':'–'}</td><td class="r mu">${inf?esc(inf.date):'–'}</td><td class="mu">World Bank</td></tr>
-        <tr><td><b>Unemployment Rate</b></td><td class="r am"><b>${un?N(un.val)+'%':'Unavailable'}</b></td><td class="r mu">${un&&un.prev!=null?N(un.prev)+'%':'–'}</td><td class="r mu">${un?esc(un.date):'–'}</td><td class="mu">World Bank</td></tr>
-        <tr><td><b>Government Debt-to-GDP</b></td><td class="r am"><b>${dbt?N(dbt.val)+'%':'Unavailable'}</b></td><td class="r mu">${dbt&&dbt.prev!=null?N(dbt.prev)+'%':'–'}</td><td class="r mu">${dbt?esc(dbt.date):'–'}</td><td class="mu">World Bank</td></tr>
-        <tr><td><b>Central Bank Policy Rate</b></td><td class="r am"><b>${rt?N(rt.val)+'%':'Unavailable'}</b></td><td class="r mu">${rt&&rt.prev!=null?N(rt.prev)+'%':'–'}</td><td class="r mu">${rt?esc(rt.date):'–'}</td><td class="mu">Central Bank</td></tr>
-      </table></div>`;
-      box.innerHTML=panel(`${names[iso]} — Macroeconomic Profile`,'Actual Reported Data','Only verified reported observations are shown; unavailable series are marked explicitly.',tbl,'<span>Source: World Bank &amp; Central Bank Filings</span>');
+      box.innerHTML=panel(`${names[iso]} — Macroeconomic Profile`,'Actual Reported Data','',`<div class="sc"><table><tr><th>Indicator</th><th class="r">Latest</th><th class="r">Previous</th><th class="r">Date</th><th>Source</th></tr><tr><td><b>GDP Growth (Annual)</b></td><td class="r am"><b>${gdp?N(gdp.val)+'%':'Unavailable'}</b></td><td class="r mu">${gdp&&gdp.prev!=null?N(gdp.prev)+'%':'–'}</td><td class="r mu">${gdp?esc(gdp.date):'–'}</td><td class="mu">World Bank</td></tr><tr><td><b>Inflation Rate (Annual)</b></td><td class="r am"><b>${inf?N(inf.val)+'%':'Unavailable'}</b></td><td class="r mu">${inf&&inf.prev!=null?N(inf.prev)+'%':'–'}</td><td class="r mu">${inf?esc(inf.date):'–'}</td><td class="mu">World Bank</td></tr><tr><td><b>Unemployment Rate</b></td><td class="r am"><b>${un?N(un.val)+'%':'Unavailable'}</b></td><td class="r mu">${un&&un.prev!=null?N(un.prev)+'%':'–'}</td><td class="r mu">${un?esc(un.date):'–'}</td><td class="mu">World Bank</td></tr><tr><td><b>Government Debt-to-GDP</b></td><td class="r am"><b>${dbt?N(dbt.val)+'%':'Unavailable'}</b></td><td class="r mu">${dbt&&dbt.prev!=null?N(dbt.prev)+'%':'–'}</td><td class="r mu">${dbt?esc(dbt.date):'–'}</td><td class="mu">World Bank</td></tr><tr><td><b>Central Bank Policy Rate</b></td><td class="r am"><b>${rt?N(rt.val)+'%':'Unavailable'}</b></td><td class="r mu">${rt&&rt.prev!=null?N(rt.prev)+'%':'–'}</td><td class="r mu">${rt?esc(rt.date):'–'}</td><td class="mu">Central Bank</td></tr></table></div>`);
     }
   };
-  document.querySelectorAll('#macro_reg_bar .pill').forEach(b=>b.onclick=()=>{
-    document.querySelectorAll('#macro_reg_bar .pill').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    renderMacroRegion(b.dataset.iso);
-  });
+  document.querySelectorAll('#macro_reg_bar .pill').forEach(b=>b.onclick=()=>{document.querySelectorAll('#macro_reg_bar .pill').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderMacroRegion(b.dataset.iso)});
   renderMacroRegion('USA');
 
-  // -------- SECTION 4: INTERACTIVE CENTRAL BANK ODDS --------
+  // -------- SECTION 4 ODDS & SECTION 11 CALENDAR --------
   if(OD){
     const box=document.getElementById('cb_odds_box'); let sel=Object.keys(OD.banks)[0];
     const bankIso={Fed:'USA',ECB:'DEU',BoE:'GBR',BoJ:'JPN',SNB:'CHE',RBA:'AUS',BoC:'CAN'};
     const drawOdds=()=>{
       const b=OD.banks[sel], iso=bankIso[sel], dbt=iso?getWorldVal(D,'debt',iso):null, inf=iso?getWorldVal(D,'inflation',iso):null;
-      box.innerHTML=`<div class="bar">${Object.keys(OD.banks).map(x=>`<button class="pill ${x===sel?'on':''}" data-b="${esc(x)}">${esc(x)}</button>`).join('')}</div>`+
-        `<div class="country-card"><div><b>${esc(b.n)}</b><div class="mu" style="font-size:12px;margin-top:2px">${esc(b.view)}</div></div><div class="mono" style="font-size:12px;text-align:right"><div>Inflation: <b class="am">${inf?N(inf.val)+'%':'–'}</b></div><div>Debt/GDP: <b class="am">${dbt?N(dbt.val)+'%':'–'}</b></div></div></div>`+
-        `<div class="sc"><table><tr><th>Meeting</th><th class="r">Hike</th><th class="r">Hold</th><th class="r">Cut</th><th class="r">Implied Rate</th><th>Note</th></tr>${b.rows.map(r=>`<tr><td class="mono"><b>${esc(r[0])}</b></td><td class="r dn">${esc(r[1])}</td><td class="r mu">${esc(r[2])}</td><td class="r up">${esc(r[3])}</td><td class="r am"><b>${esc(r[4])}</b></td><td class="mu">${esc(r[5])}</td></tr>`).join('')}</table></div>`;
+      box.innerHTML=`<div class="bar">${Object.keys(OD.banks).map(x=>`<button class="pill ${x===sel?'on':''}" data-b="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="country-card"><div><b>${esc(b.n)}</b><div class="mu" style="font-size:12px;margin-top:2px">${esc(b.view)}</div></div><div class="mono" style="font-size:12px;text-align:right"><div>Inflation: <b class="am">${inf?N(inf.val)+'%':'–'}</b></div><div>Debt/GDP: <b class="am">${dbt?N(dbt.val)+'%':'–'}</b></div></div></div><div class="sc"><table><tr><th>Meeting</th><th class="r">Hike</th><th class="r">Hold</th><th class="r">Cut</th><th class="r">Implied Rate</th><th>Note</th></tr>${b.rows.map(r=>`<tr><td class="mono"><b>${esc(r[0])}</b></td><td class="r dn">${esc(r[1])}</td><td class="r mu">${esc(r[2])}</td><td class="r up">${esc(r[3])}</td><td class="r am"><b>${esc(r[4])}</b></td><td class="mu">${esc(r[5])}</td></tr>`).join('')}</table></div>`;
       box.querySelectorAll('button').forEach(e=>e.onclick=()=>{sel=e.dataset.b;drawOdds()});
     };
     drawOdds();
   }
+  if(CAL){
+    const box=document.getElementById('calbox'); let g='d1', cc='All', hi=false;
+    const G=[['d1','Thu 17 Dec'],['d2','Fri 18 Dec'],['d3','Upcoming']];
+    const nm=x=>{const m=String(x).replace(/−/g,'-').match(/-?[0-9][0-9,]*\.?[0-9]*/);return m?parseFloat(m[0].replace(/,/g,'')):NaN};
+    const drawCal=()=>{
+      const ev=CAL.events.filter(e=>e.group===g&&(cc==='All'||e.ccy===cc)&&(!hi||e.impact===3));
+      box.innerHTML=`<div class="bar">${G.map(x=>`<button class="pill ${g===x[0]?'on':''}" data-g="${x[0]}">${x[1]}</button>`).join('')}<span style="width:10px"></span>${['All','USD','EUR','GBP','JPY','AUD','CAD'].map(x=>`<button class="pill ${cc===x?'on':''}" data-c="${x}">${x}</button>`).join('')}<button class="pill ${hi?'on':''}" data-h="1">High Impact Only</button></div><div class="sc"><table><tr><th>Time</th><th>Currency</th><th>Impact</th><th>Event</th><th class="r">Actual</th><th class="r">Forecast</th><th class="r">Previous</th></tr>${ev.map(e=>{const a=nm(e.actual),f=nm(e.forecast);let cl='';if(isFinite(a)&&isFinite(f)&&e.dir){const d=(a-f)*e.dir;cl=d>0?'up':d<0?'dn':''}return `<tr><td class="mono mu">${esc((e.date?e.date+' ':'')+e.time)}</td><td class="mono">${esc(e.flag)} ${esc(e.ccy)}</td><td class="am">${'●'.repeat(e.impact)}<span style="opacity:.2">${'●'.repeat(3-e.impact)}</span></td><td><b>${esc(e.event)}</b></td><td class="r ${cl}"><b>${esc(e.actual)}</b></td><td class="r mu">${esc(e.forecast)}</td><td class="r mu">${esc(e.previous)}</td></tr>`}).join('')}</table></div>`;
+      box.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{g=e.dataset.g;drawCal()});
+      box.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{cc=e.dataset.c;drawCal()});
+      box.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{hi=!hi;drawCal()});
+    };
+    drawCal();
+  }
 
-  // Toggle Full Stats on Overview
   document.getElementById('toggleStatsBtn').onclick=e=>{
-    FULL_STATS=!FULL_STATS;
-    e.target.classList.toggle('on',FULL_STATS);
+    FULL_STATS=!FULL_STATS; e.target.classList.toggle('on',FULL_STATS);
     e.target.textContent=FULL_STATS?'Compact View':'Show Full Stats';
     document.getElementById('ov_perf_box').innerHTML=perfTable(ovSnap,A,{spx:0,ndx:0,russell:0,dxy:2,eurusd:4,gold:0,oil:2,btc:0});
   };
 
-  // Tab Switching & Lazy Charts
+  // -------- TAB SWITCHING & LAZY CHARTS --------
   const drawn={};
   const openView=v=>{
     document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));
-    if(v==='s2'&&!drawn.s2&&D?.liquidity?.series){
-      drawn.s2=true;
-      mkChart('c_liq',{type:'line',data:{labels:D.liquidity.series.map(x=>x.d),datasets:[{label:'US Net Liquidity ($B)',data:D.liquidity.series.map(x=>x.v),borderColor:'#00c48c',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(0,196,140,.1)'}]},options:{responsive:true,scales:{x:{grid:{display:false}}}}});
+    if(v==='s2'&&!drawn.s2&&D?.liquidity?.series){drawn.s2=true;mkChart('c_liq',{type:'line',data:{labels:D.liquidity.series.map(x=>x.d),datasets:[{label:'US Net Liquidity ($B)',data:D.liquidity.series.map(x=>x.v),borderColor:'#00c48c',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(0,196,140,.1)'}]},options:{responsive:true,scales:{x:{grid:{display:false}}}}});}
+    if(v==='s4'&&!drawn.s4){drawn.s4=true;drawCbCurve();if(OD?.next_meeting_chart){const NX=OD.next_meeting_chart;mkChart('c_cb_next',{type:'bar',data:{labels:NX.map(x=>x.n),datasets:[{label:'Hike',data:NX.map(x=>x.hike),backgroundColor:'#f43f5e'},{label:'Hold',data:NX.map(x=>x.hold),backgroundColor:'#3b4559'},{label:'Cut',data:NX.map(x=>x.cut),backgroundColor:'#00c48c'}]},options:{responsive:true,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100}},plugins:{legend:{labels:{boxWidth:10}}}}});}}
+    if(v==='s6'&&!drawn.s6){
+      drawn.s6=true;
+      if(F.BAMLH0A0HYM2&&F.BAMLC0A0CM)mkChart('c_fi_credit',{type:'bar',data:{labels:['Now','1W','1M','1Y'],datasets:[{label:'High-Yield',data:[F.BAMLH0A0HYM2.last,F.BAMLH0A0HYM2.w1,F.BAMLH0A0HYM2.m1,F.BAMLH0A0HYM2.y1],backgroundColor:'#f43f5e'},{label:'Investment-Grade',data:[F.BAMLC0A0CM.last,F.BAMLC0A0CM.w1,F.BAMLC0A0CM.m1,F.BAMLC0A0CM.y1],backgroundColor:'#f59e0b'}]},options:{responsive:true,scales:{x:{grid:{display:false}}}}});
+      if(D?.move?.series)mkChart('c_fi_move',{type:'line',data:{labels:D.move.series.map(x=>x.d),datasets:[{label:'MOVE',data:D.move.series.map(x=>x.v),borderColor:'#f59e0b',borderWidth:2,pointRadius:0},{label:'200D Avg',data:D.move.series.map(x=>x.m),borderColor:'#38bdf8',borderWidth:1.3,pointRadius:0}]},options:{responsive:true,scales:{x:{grid:{display:false}}}}});
+      if(D?.funding?.series)mkChart('c_fi_fund',{type:'bar',data:{labels:D.funding.series.map(x=>x.d),datasets:[{label:'SOFR − IORB (bp)',data:D.funding.series.map(x=>x.v),backgroundColor:D.funding.series.map(x=>x.v>=10?'#f43f5e':x.v>=0?'#f59e0b':'#3b4559')}]},options:{responsive:true,scales:{x:{grid:{display:false}}}}});
     }
-    if(v==='s4'&&!drawn.s4){
-      drawn.s4=true;
-      drawCbCurve();
-      if(OD?.next_meeting_chart){
-        const NX=OD.next_meeting_chart;
-        mkChart('c_cb_next',{type:'bar',data:{labels:NX.map(x=>x.n),datasets:[{label:'Hike',data:NX.map(x=>x.hike),backgroundColor:'#f43f5e'},{label:'Hold',data:NX.map(x=>x.hold),backgroundColor:'#3b4559'},{label:'Cut',data:NX.map(x=>x.cut),backgroundColor:'#00c48c'}]},options:{responsive:true,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100}},plugins:{legend:{labels:{boxWidth:10}}}}});
-      }
+    if(v==='s8'&&!drawn.s8&&secList.length){drawn.s8=true;const sorted=[...secList].sort((a,b)=>(A[b[0]].m1??-99)-(A[a[0]].m1??-99));mkChart('c_sec_bar',{type:'bar',data:{labels:sorted.map(x=>x[0].toUpperCase()),datasets:[{label:'1-Month Return (%)',data:sorted.map(x=>A[x[0]].m1),backgroundColor:sorted.map(x=>(A[x[0]].m1??0)>=0?'#00c48c':'#f43f5e')}]},options:{indexAxis:'y',responsive:true,scales:{y:{grid:{display:false}}},plugins:{legend:{display:false}}}});}
+    if(v==='s9'&&!drawn.s9&&D?.ratios?.series){drawn.s9=true;mkChart('c_cm_ratio',{type:'line',data:{labels:D.ratios.series.map(x=>x.d),datasets:[{label:'Copper / Gold (x1000)',data:D.ratios.series.map(x=>x.cg),borderColor:'#f59e0b',borderWidth:2,pointRadius:0,yAxisID:'y'},{label:'Gold / Silver',data:D.ratios.series.map(x=>x.gs),borderColor:'#38bdf8',borderWidth:2,pointRadius:0,yAxisID:'y2'}]},options:{responsive:true,scales:{x:{grid:{display:false}},y2:{position:'right',grid:{drawOnChartArea:false}}}}});}
+    if(v==='s11'&&!drawn.s11&&ct?.rows?.length){
+      drawn.s11=true; const pills=document.getElementById('cot_pills'); let idx=0;
+      const drawCot=()=>{
+        const r=ct.rows[idx], tot=r.long+r.short||1, lp=(r.long/tot*100).toFixed(1), sp=(r.short/tot*100).toFixed(1), net=r.long-r.short, pct=(net/r.oi*100).toFixed(1);
+        pills.innerHTML=ct.rows.map((x,i)=>`<button class="pill ${i===idx?'on':''}" data-i="${i}">${esc(x.name)}</button>`).join('');
+        pills.querySelectorAll('button').forEach(b=>b.onclick=()=>{idx=+b.dataset.i;drawCot()});
+        mkChart('c_cot_donut',{type:'doughnut',data:{labels:[`Long (${lp}%)`,`Short (${sp}%)`],datasets:[{data:[r.long,r.short],backgroundColor:['#00c48c','#f43f5e'],borderColor:'#10131a',borderWidth:2}]},options:{cutout:'64%',plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+        document.getElementById('cot_meta').innerHTML=`<b>What this means:</b> Speculators are <b>${net>=0?'net long (bullish)':'net short (bearish)'}</b> ${esc(r.name)} by ${N(Math.abs(net),0)} contracts (${pct}% of open interest).${Math.abs(pct)>=25?' Positioning is crowded.':''}`;
+      };
+      drawCot();
     }
   };
   document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>openView(b.dataset.v));
@@ -531,7 +538,7 @@ function initApp(D,CB,OD,CAL,FM,NT){
 }
 
 (async()=>{
-  const r=await Promise.all([J('data.json'),J('manual/central_banks.json'),J('manual/odds.json'),J('manual/calendar.json'),J('manual/fedmon.json'),J('manual/notes.json')]);
+  const r=await Promise.all([J('data.json'),J('manual/central_banks.json'),J('manual/odds.json'),J('manual/calendar.json'),J('manual/fedmon.json'),J('manual/notes.json'),J('manual/trades.json')]);
   try{initApp(...r)}catch(e){document.getElementById('app').innerHTML='<div class="warn"><b>Display error:</b> '+esc(e.stack||e)+'</div>'}
 })();
 </script>
