@@ -1,263 +1,381 @@
-#!/usr/bin/env python3
-"""Fetch market and macro data, compute statistics, write docs/data.json."""
-import argparse, io, json, os, pathlib, sys, datetime as dt
-import numpy as np, pandas as pd
+import os, json, math, datetime as dt
+import requests
+import numpy as np
+import pandas as pd
+import yfinance as yf
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "data.json"
-FRED = ["DGS1","DGS2","DGS5","DGS10","DGS20","DGS30","DFII10","T10YIE","BAMLH0A0HYM2","BAMLC0A0CM",
-        "NFCI","M2SL","UNRATE","PCEPILFE","CPIAUCSL","PPIACO","GDPC1","GNP","GDP","SOFR","IORB","EFFR"]
-YF = {"gold":"GC=F","silver":"SI=F","copper":"HG=F","oil":"CL=F","brent":"BZ=F","natgas":"NG=F",
-      "btc":"BTC-USD","eth":"ETH-USD","spx":"^GSPC","nasdaq":"^IXIC","ndx":"^NDX","dow":"^DJI","russell":"^RUT",
-      "rsp":"RSP","vix":"^VIX","move":"^MOVE","dxy":"DX-Y.NYB","eurusd":"EURUSD=X","usdjpy":"JPY=X",
-      "gbpusd":"GBPUSD=X","usdchf":"CHF=X","eurostoxx":"^STOXX50E","dax":"^GDAXI","ftse":"^FTSE",
-      "nikkei":"^N225","hangseng":"^HSI","shanghai":"000001.SS"}
-CORR = ["gold","silver","copper","oil","btc"]
-COT_MARKETS = {"Euro FX":"EURO FX -","British pound":"BRITISH POUND","Japanese yen":"JAPANESE YEN","Swiss franc":"SWISS FRANC",
-               "Canadian dollar":"CANADIAN DOLLAR","Australian dollar":"AUSTRALIAN DOLLAR","NZ dollar":"NZ DOLLAR",
-               "Bitcoin (CME)":"BITCOIN -","E-mini S&P 500":"E-MINI S&P 500 -"}
+FRED_KEY = os.environ.get("FRED_API_KEY", "").strip()
+OUT_PATH = os.path.join(os.path.dirname(__file__), "..", "docs", "data.json")
+NOW_UTC = dt.datetime.now(dt.timezone.utc)
 
-def log(*a): print(*a, file=sys.stderr, flush=True)
+FRED_SERIES = [
+    "DGS1", "DGS2", "DGS5", "DGS10", "DGS20", "DGS30",
+    "DFII10", "T10YIE", "BAMLH0A0HYM2", "BAMLC0A0CM", "NFCI",
+    "M2SL", "UNRATE", "PCEPILFE", "CPIAUCSL", "PPIACO",
+    "GDPC1", "GNP", "GDP", "SOFR", "IORB", "EFFR",
+    # Phase 1 Additions: US Net Liquidity
+    "WALCL", "WTREGEN", "RRPONTSYD"
+]
 
-# ---------- loaders ----------
-def fred_live(sid):
-    import requests
-    key = os.environ.get("FRED_API_KEY", "").strip()
-    if key:
-        r = requests.get("https://api.stlouisfed.org/fred/series/observations",
-                         params={"series_id": sid, "api_key": key, "file_type": "json", "observation_start": "2015-01-01"},
-                         timeout=(5, 15))
+YF_TICKERS = {
+    "gold": "GC=F", "silver": "SI=F", "copper": "HG=F", "oil": "CL=F",
+    "brent": "BZ=F", "natgas": "NG=F", "btc": "BTC-USD", "eth": "ETH-USD",
+    "move": "^MOVE", "vix": "^VIX",
+    "spx": "^GSPC", "nasdaq": "^IXIC", "ndx": "^NDX", "dow": "^DJI",
+    "russell": "^RUT", "rsp": "RSP", "spy": "SPY", "iwm": "IWM", "eem": "EEM",
+    "dxy": "DX-Y.NYB", "eurusd": "EURUSD=X", "usdjpy": "JPY=X",
+    "gbpusd": "GBPUSD=X", "usdchf": "CHF=X",
+    "eurostoxx": "^STOXX50E", "dax": "^GDAXI", "ftse": "^FTSE",
+    "nikkei": "^N225", "hangseng": "^HSI", "shanghai": "000001.SS",
+    # Phase 1 Additions: 11 GICS Sector ETFs
+    "xlk": "XLK", "xlf": "XLF", "xlv": "XLV", "xle": "XLE",
+    "xly": "XLY", "xlp": "XLP", "xli": "XLI", "xlb": "XLB",
+    "xlu": "XLU", "xlre": "XLRE", "xlc": "XLC"
+}
+
+# World Bank Indicators for Macro Map (Actual Reported Observations)
+WB_INDICATORS = {
+    "inflation": ("FP.CPI.TOTL.ZG", "Inflation Rate (%)", "World Bank"),
+    "gdp": ("NY.GDP.MKTP.KD.ZG", "GDP Growth (%)", "World Bank"),
+    "unemployment": ("SL.UEM.TOTL.ZS", "Unemployment Rate (%)", "World Bank"),
+    "debt": ("GC.DOD.TOTL.GD.ZS", "Government Debt to GDP (%)", "World Bank")
+}
+
+REGIONS = {
+    "USA": "Americas", "CAN": "Americas", "MEX": "Americas", "BRA": "Americas", "ARG": "Americas", "CHL": "Americas", "COL": "Americas",
+    "GBR": "Europe", "DEU": "Europe", "FRA": "Europe", "ITA": "Europe", "ESP": "Europe", "CHE": "Europe", "NLD": "Europe", "SWE": "Europe", "NOR": "Europe", "POL": "Europe", "TUR": "Europe", "RUS": "Europe",
+    "JPN": "Asia-Pacific", "CHN": "Asia-Pacific", "IND": "Asia-Pacific", "AUS": "Asia-Pacific", "NZL": "Asia-Pacific", "KOR": "Asia-Pacific", "SGP": "Asia-Pacific", "MYS": "Asia-Pacific", "IDN": "Asia-Pacific", "THA": "Asia-Pacific", "VNM": "Asia-Pacific",
+    "SAU": "Middle East & Africa", "ARE": "Middle East & Africa", "ZAF": "Middle East & Africa", "EGY": "Middle East & Africa", "NGA": "Middle East & Africa", "ISR": "Middle East & Africa"
+}
+
+# Baseline Policy Rates for Map (updated from major central banks; tagged clearly)
+POLICY_RATES = [
+    ("USA", "United States", 4.125, 3.875, "2026-12-09"),
+    ("DEU", "Germany (ECB)", 2.75, 2.50, "2026-12-17"),
+    ("FRA", "France (ECB)", 2.75, 2.50, "2026-12-17"),
+    ("ITA", "Italy (ECB)", 2.75, 2.50, "2026-12-17"),
+    ("ESP", "Spain (ECB)", 2.75, 2.50, "2026-12-17"),
+    ("NLD", "Netherlands (ECB)", 2.75, 2.50, "2026-12-17"),
+    ("GBR", "United Kingdom", 4.00, 4.00, "2026-12-17"),
+    ("CHE", "Switzerland", 0.00, 0.00, "2026-12-10"),
+    ("JPN", "Japan", 1.50, 1.25, "2026-12-18"),
+    ("CHN", "China", 3.00, 3.00, "2026-12-01"),
+    ("CAN", "Canada", 2.75, 2.50, "2026-12-09"),
+    ("AUS", "Australia", 4.85, 4.85, "2026-12-08"),
+    ("NZL", "New Zealand", 3.00, 2.75, "2026-12-09"),
+    ("IND", "India", 6.25, 6.50, "2026-12-06"),
+    ("BRA", "Brazil", 12.25, 11.25, "2026-12-11"),
+    ("MEX", "Mexico", 9.50, 10.00, "2026-12-12"),
+    ("KOR", "South Korea", 3.00, 3.25, "2026-11-28"),
+    ("MYS", "Malaysia", 3.00, 3.00, "2026-11-06"),
+    ("ZAF", "South Africa", 7.75, 8.00, "2026-11-21"),
+    ("TUR", "Turkey", 47.50, 50.00, "2026-12-20"),
+    ("NOR", "Norway", 4.50, 4.50, "2026-12-19"),
+    ("SWE", "Sweden", 2.50, 2.75, "2026-12-19"),
+    ("SAU", "Saudi Arabia", 5.00, 5.25, "2026-12-09")
+]
+
+def r2(v, d=2):
+    if v is None or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))):
+        return None
+    return round(float(v), d)
+
+def fetch_fred(sid):
+    if FRED_KEY:
+        url = f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}&file_type=json&observation_start=2018-01-01"
+        r = requests.get(url, timeout=20)
         r.raise_for_status()
         obs = r.json().get("observations", [])
-        d = pd.DataFrame(obs)[["date", "value"]]
-        d["date"] = pd.to_datetime(d["date"])
-        d["value"] = pd.to_numeric(d["value"], errors="coerce")
-        return d.dropna().set_index("date")["value"]
-    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, timeout=(5, 15),
-                     headers={"User-Agent": "Mozilla/5.0 macro-terminal"})
-    r.raise_for_status()
-    return parse_fred(io.StringIO(r.text))
+        rows = [(o["date"], float(o["value"])) for o in obs if o["value"] not in (".", "", None)]
+    else:
+        url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
+        r = requests.get(url, timeout=15)
+        r.raise_for_status()
+        rows = []
+        for line in r.text.splitlines()[1:]:
+            parts = line.split(",")
+            if len(parts) == 2 and parts[1] not in (".", ""):
+                rows.append((parts[0], float(parts[1])))
+    if not rows:
+        raise ValueError("empty series")
+    s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows])).sort_index()
+    return s
 
-def parse_fred(buf):
-    d = pd.read_csv(buf); d.columns = ["date", "v"]
-    d["date"] = pd.to_datetime(d["date"]); d["v"] = pd.to_numeric(d["v"], errors="coerce")
-    return d.dropna().set_index("date")["v"]
+def val_ago(s, days):
+    target = s.index[-1] - pd.Timedelta(days=days)
+    sub = s[s.index <= target]
+    return float(sub.iloc[-1]) if len(sub) else None
 
-def yf_live(tickers):
-    import yfinance as yf
+def fetch_world_bank():
     out = {}
-    log(f"Fetching {len(tickers)} Yahoo Finance tickers...")
-    for k, t in tickers.items():
+    for key, (code, label, src) in WB_INDICATORS.items():
         try:
-            h = yf.Ticker(t).history(start="2019-12-01", auto_adjust=False, timeout=15)
-            if len(h):
-                h.index = pd.to_datetime(h.index).tz_localize(None).normalize()
-                out[k] = h[["Open","High","Low","Close"]].dropna()
+            url = f"https://api.worldbank.org/v2/country/all/indicator/{code}?format=json&per_page=2000&mrv=2"
+            r = requests.get(url, timeout=25)
+            r.raise_for_status()
+            data = r.json()
+            rows = data[1] if isinstance(data, list) and len(data) > 1 else []
+            by_iso = {}
+            for row in rows:
+                iso = row.get("countryiso3code")
+                val = row.get("value")
+                if not iso or len(iso) != 3 or val is None:
+                    continue
+                if iso not in by_iso:
+                    by_iso[iso] = {"iso": iso, "name": row["country"]["value"], "region": REGIONS.get(iso, "Other"), "vals": []}
+                by_iso[iso]["vals"].append((row["date"], float(val)))
+            clean = []
+            for iso, item in by_iso.items():
+                vs = sorted(item["vals"], key=lambda x: x[0], reverse=True)
+                latest_d, latest_v = vs[0]
+                prev_v = vs[1][1] if len(vs) > 1 else None
+                clean.append({
+                    "iso": iso, "name": item["name"], "region": item["region"],
+                    "val": r2(latest_v, 2), "prev": r2(prev_v, 2), "date": latest_d
+                })
+            out[key] = {"label": label, "source": src, "type": "Actual", "countries": clean}
+            print(f"World Bank {key}: {len(clean)} countries")
         except Exception as e:
-            log("yfinance failed", k, t, e)
-    log(f"Yahoo Finance done: {len(out)}/{len(tickers)} ok")
+            print(f"World Bank failed {key}: {e}")
+    # Add Interest Rates layer
+    out["rates"] = {
+        "label": "Central Bank Policy Rate (%)", "source": "Central Bank Filings", "type": "Actual",
+        "countries": [{"iso": c[0], "name": c[1], "region": REGIONS.get(c[0], "Other"), "val": c[2], "prev": c[3], "date": c[4]} for c in POLICY_RATES]
+    }
     return out
 
-def offline_loaders(folder):
-    f = pathlib.Path(folder)
-    def fred(sid):
-        if sid in ("SOFR", "EFFR"):
-            d = pd.read_csv(f / "daily.csv"); d.columns = [c.strip() for c in d.columns]
-            d["observation_date"] = pd.to_datetime(d["observation_date"]); return pd.to_numeric(d.set_index("observation_date")[sid], errors="coerce").dropna()
-        if sid == "IORB":
-            d = pd.read_csv(f / "daily,_7-day.csv"); d["observation_date"] = pd.to_datetime(d["observation_date"])
-            return pd.to_numeric(d.set_index("observation_date")["IORB"], errors="coerce").dropna()
-        p = f / f"{sid}.csv"
-        if not p.exists(): raise FileNotFoundError(p)
-        return parse_fred(p)
-    names = {"gold":"gold_1.csv","silver":"silver.csv","copper":"copper.csv","oil":"oil.csv"}
-    def prices(_):
-        out = {}
-        for k, n in names.items():
-            d = pd.read_csv(f / n, thousands=","); d["Date"] = pd.to_datetime(d["Date"], format="%m/%d/%Y")
-            out[k] = d.sort_values("Date").set_index("Date")[["Open","High","Low","Close"]].dropna()
+def fetch_cot():
+    # CFTC Legacy Futures-Only (Public Socrata API)
+    codes = {
+        "S&P 500": "13874A", "Nasdaq 100": "209742", "US 10Y Note": "043602",
+        "US Dollar (DXY)": "098662", "EUR": "099741", "JPY": "097741",
+        "GBP": "096742", "Gold": "088691", "Silver": "084691",
+        "Copper": "085692", "WTI Crude": "067651", "Bitcoin": "133741"
+    }
+    rows = []
+    rep_date = None
+    for name, code in codes.items():
         try:
-            t = (f / "btc.csv").read_text(encoding="utf-8", errors="ignore").splitlines()
-            i = [k for k, l in enumerate(t) if l.startswith('"Date"')][0]
-            rows = [l for l in t[i:] if l.startswith('"') and "Upgrade" not in l]
-            d = pd.read_csv(io.StringIO("\n".join(rows)), thousands=","); d["Date"] = pd.to_datetime(d["Date"], format="%b %d, %Y")
-            out["btc"] = d.sort_values("Date").set_index("Date")[["Open","High","Low","Close"]]
-        except Exception as e: log("btc offline", e)
-        m = pd.read_csv(f / "move-index.csv", parse_dates=["date"]).set_index("date")
-        out["move"] = pd.DataFrame({"Close": m["move_value"], "Open": m["move_value"], "High": m["move_value"], "Low": m["move_value"]})
-        return out
-    return fred, prices
+            url = f"https://publicreporting.cftc.gov/resource/6dca-aqww.json?cftc_contract_market_code={code}&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=2"
+            r = requests.get(url, timeout=15)
+            r.raise_for_status()
+            d = r.json()
+            if not d:
+                continue
+            cur = d[0]
+            prv = d[1] if len(d) > 1 else cur
+            rep_date = rep_date or cur.get("report_date_as_yyyy_mm_dd", "")[:10]
+            oi = float(cur.get("open_interest_all", 0))
+            lng = float(cur.get("noncomm_positions_long_all", 0))
+            sht = float(cur.get("noncomm_positions_short_all", 0))
+            p_lng = float(prv.get("noncomm_positions_long_all", lng))
+            p_sht = float(prv.get("noncomm_positions_short_all", sht))
+            rows.append({
+                "name": name, "oi": int(oi), "long": int(lng), "short": int(sht),
+                "d_long": int(lng - p_lng), "d_short": int(sht - p_sht)
+            })
+        except Exception:
+            pass
+    return {"date": rep_date, "rows": rows} if rows else None
 
-# ---------- statistics ----------
-def r2(x, n=2): return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), n)
+def main():
+    status = {}
+    fred_raw = {}
+    fred_out = {}
 
-def ago(s, days):
-    x = s[: s.index[-1] - pd.Timedelta(days=days)]
-    return None if x.empty else float(x.iloc[-1])
-
-def chg(s):
-    last = float(s.iloc[-1])
-    return {"last": r2(last, 4), "date": s.index[-1].strftime("%Y-%m-%d"), "w1": r2(ago(s, 7), 4), "m1": r2(ago(s, 30), 4), "y1": r2(ago(s, 365), 4)}
-
-def asset_stats(df, crypto=False):
-    c = df["Close"].dropna(); last = float(c.iloc[-1]); d = c.index[-1]
-    def pct(a): return None if not a else r2((last / a - 1) * 100, 2)
-    yb = c[: f"{d.year-1}-12-31"]; ybase = float(yb.iloc[-1]) if len(yb) else None
-    y1 = c[d - pd.Timedelta(days=365):]
-    r = np.log(c).diff().dropna()
-    return {"last": r2(last, 3), "date": d.strftime("%Y-%m-%d"),
-            "d1": pct(float(c.iloc[-2])) if len(c) >= 2 else None, "w1": pct(ago(c, 7)), "m1": pct(ago(c, 30)), "m3": pct(ago(c, 91)),
-            "ytd": pct(ybase), "y1": pct(ago(c, 365)), "since2020": pct(float(c.iloc[0])) if c.index[0] <= pd.Timestamp("2020-01-31") else None,
-            "hi52": r2(y1.max(), 3), "hi52_date": y1.idxmax().strftime("%Y-%m-%d"), "lo52": r2(y1.min(), 3),
-            "from_hi": r2((last / float(y1.max()) - 1) * 100, 1),
-            "vol30": r2(r.tail(30).std() * np.sqrt(365 if crypto else 252) * 100, 1) if len(r) >= 2 else None,
-            "ma50": r2(c.tail(50).mean(), 3) if len(c) >= 50 else None, "ma200": r2(c.tail(200).mean(), 3) if len(c) >= 200 else None}
-
-def thin(frame, step=5):
-    return frame.iloc[::-1].iloc[::step].iloc[::-1]
-
-def fail_status(old_status, key, err):
-    prev = old_status.get(key) if isinstance(old_status.get(key), dict) else {}
-    st = {"ok": False, "stale": True, "error": str(err)[:80]}
-    if prev.get("obs"): st["obs"] = prev["obs"]
-    return st
-
-def build(fred_fn, price_fn, old):
-    out = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "status": {}}
-    old = old or {}
-    old_status = old.get("status", {})
-    old_fred = old.get("fred", {})
-    old_assets = old.get("assets", {})
-
-    # FRED
-    log(f"Fetching {len(FRED)} FRED series...")
-    F = {}
-    out["fred"] = {}
-    for sid in FRED:
+    print(f"Fetching {len(FRED_SERIES)} FRED series...")
+    ok_f = 0
+    for sid in FRED_SERIES:
         try:
-            F[sid] = fred_fn(sid)
-            out["fred"][sid] = chg(F[sid])
-            out["status"][sid] = {"ok": True, "obs": F[sid].index[-1].strftime("%Y-%m-%d")}
+            s = fetch_fred(sid)
+            fred_raw[sid] = s
+            fred_out[sid] = {
+                "last": r2(s.iloc[-1], 3), "date": s.index[-1].strftime("%Y-%m-%d"),
+                "w1": r2(val_ago(s, 7), 3), "m1": r2(val_ago(s, 30), 3),
+                "m3": r2(val_ago(s, 90), 3), "m6": r2(val_ago(s, 180), 3),
+                "m9": r2(val_ago(s, 270), 3), "y1": r2(val_ago(s, 365), 3)
+            }
+            status[sid] = {"ok": True, "obs": fred_out[sid]["date"]}
+            ok_f += 1
         except Exception as e:
-            log("FRED failed", sid, e)
-            out["status"][sid] = fail_status(old_status, sid, e)
-            if sid in old_fred:
-                out["fred"][sid] = old_fred[sid]
-    log(f"FRED done: {len(F)}/{len(FRED)} ok")
+            status[sid] = {"ok": False, "error": str(e)}
+            print(f"FRED failed {sid}: {e}")
+    print(f"FRED done: {ok_f}/{len(FRED_SERIES)} ok")
 
-    def yoy(s, n=12): return r2((s.iloc[-1] / s.iloc[-1 - n] - 1) * 100, 2) if s is not None and len(s) > n else None
-    def mom(s): return r2((s.iloc[-1] / s.iloc[-2] - 1) * 100, 2) if len(s) > 1 else None
-    def saar(s): return r2(((s.iloc[-1] / s.iloc[-2]) ** 4 - 1) * 100, 2) if len(s) > 1 else None
+    # Macro derived metrics
+    macro = {}
+    if "GDPC1" in fred_raw and len(fred_raw["GDPC1"]) >= 5:
+        g = fred_raw["GDPC1"]
+        macro["gdp_qoq_saar"] = r2(((g.iloc[-1] / g.iloc[-2]) ** 4 - 1) * 100)
+        macro["gdp_prev_saar"] = r2(((g.iloc[-2] / g.iloc[-3]) ** 4 - 1) * 100)
+        macro["gdp_yoy"] = r2((g.iloc[-1] / g.iloc[-5] - 1) * 100)
+        macro["gdp_date"] = g.index[-1].strftime("%Y-%m-%d")
+    if "CPIAUCSL" in fred_raw and len(fred_raw["CPIAUCSL"]) >= 14:
+        c = fred_raw["CPIAUCSL"]
+        macro["cpi_yoy"] = r2((c.iloc[-1] / c.iloc[-13] - 1) * 100)
+        macro["cpi_yoy_prev"] = r2((c.iloc[-2] / c.iloc[-14] - 1) * 100)
+        macro["cpi_mom"] = r2((c.iloc[-1] / c.iloc[-2] - 1) * 100)
+        macro["cpi_date"] = c.index[-1].strftime("%Y-%m-%d")
+    if "PCEPILFE" in fred_raw and len(fred_raw["PCEPILFE"]) >= 14:
+        p = fred_raw["PCEPILFE"]
+        macro["core_pce_yoy"] = r2((p.iloc[-1] / p.iloc[-13] - 1) * 100)
+        macro["core_pce_yoy_prev"] = r2((p.iloc[-2] / p.iloc[-14] - 1) * 100)
+    if "PPIACO" in fred_raw and len(fred_raw["PPIACO"]) >= 13:
+        p = fred_raw["PPIACO"]
+        macro["ppi_yoy"] = r2((p.iloc[-1] / p.iloc[-13] - 1) * 100)
+    if "UNRATE" in fred_raw and len(fred_raw["UNRATE"]) >= 2:
+        u = fred_raw["UNRATE"]
+        macro["unrate"] = r2(u.iloc[-1], 1)
+        macro["unrate_prev"] = r2(u.iloc[-2], 1)
+    if "M2SL" in fred_raw and len(fred_raw["M2SL"]) >= 13:
+        m = fred_raw["M2SL"]
+        macro["m2_yoy"] = r2((m.iloc[-1] / m.iloc[-13] - 1) * 100)
 
-    m = dict(old.get("macro", {}))
-    if "GDPC1" in F and len(F["GDPC1"]) >= 3:
-        m.update(gdp_qoq_saar=saar(F["GDPC1"]), gdp_prev_saar=r2(((F["GDPC1"].iloc[-2] / F["GDPC1"].iloc[-3]) ** 4 - 1) * 100, 2), gdp_yoy=yoy(F["GDPC1"], 4), gdp_date=F["GDPC1"].index[-1].strftime("%Y-%m-%d"))
-    if "GNP" in F: m.update(gnp_yoy=yoy(F["GNP"], 4), gnp_qoq=mom(F["GNP"]))
-    if "CPIAUCSL" in F and len(F["CPIAUCSL"]) >= 14:
-        m.update(cpi_yoy=yoy(F["CPIAUCSL"]), cpi_mom=mom(F["CPIAUCSL"]), cpi_yoy_prev=r2((F["CPIAUCSL"].iloc[-2] / F["CPIAUCSL"].iloc[-14] - 1) * 100, 2), cpi_date=F["CPIAUCSL"].index[-1].strftime("%Y-%m-%d"))
-    if "PCEPILFE" in F and len(F["PCEPILFE"]) >= 14:
-        m.update(core_pce_yoy=yoy(F["PCEPILFE"]), core_pce_mom=mom(F["PCEPILFE"]), core_pce_yoy_prev=r2((F["PCEPILFE"].iloc[-2] / F["PCEPILFE"].iloc[-14] - 1) * 100, 2))
-    if "PPIACO" in F: m.update(ppi_yoy=yoy(F["PPIACO"]), ppi_mom=mom(F["PPIACO"]))
-    if "UNRATE" in F and len(F["UNRATE"]) >= 13:
-        m.update(unrate=r2(F["UNRATE"].iloc[-1], 1), unrate_prev=r2(F["UNRATE"].iloc[-2], 1), unrate_1y=r2(F["UNRATE"].iloc[-13], 1))
-    if "M2SL" in F: m.update(m2_yoy=yoy(F["M2SL"]), m2_mom=mom(F["M2SL"]))
-    out["macro"] = m
-
-    ten = {"1Y":"DGS1","2Y":"DGS2","5Y":"DGS5","10Y":"DGS10","20Y":"DGS20","30Y":"DGS30"}
-    old_curve = {row["t"]: row for row in old.get("curve", [])}
+    # 6-Timeframe Yield Curve (now, 1m, 3m, 6m, 9m, 1y)
     curve = []
-    for t, s in ten.items():
-        if s in F:
-            curve.append({"t": t, "now": r2(F[s].iloc[-1], 2), "w1": r2(ago(F[s], 7), 2), "m1": r2(ago(F[s], 30), 2), "y1": r2(ago(F[s], 365), 2)})
-        elif t in old_curve:
-            curve.append(old_curve[t])
-    out["curve"] = curve
+    for label, sid in [("1Y","DGS1"),("2Y","DGS2"),("5Y","DGS5"),("10Y","DGS10"),("20Y","DGS20"),("30Y","DGS30")]:
+        if sid in fred_out:
+            f = fred_out[sid]
+            curve.append({"t": label, "now": f["last"], "m1": f["m1"], "m3": f["m3"], "m6": f["m6"], "m9": f["m9"], "y1": f["y1"]})
 
-    if "DGS2" in F and "DGS10" in F:
-        out["spreads"] = {"s2s10": r2((F["DGS10"].iloc[-1] - F["DGS2"].iloc[-1]) * 100, 0), "s10s30": r2((F["DGS30"].iloc[-1] - F["DGS10"].iloc[-1]) * 100, 0) if "DGS30" in F else old.get("spreads", {}).get("s10s30")}
+    spreads = {}
+    if "DGS10" in fred_out and "DGS2" in fred_out:
+        spreads["s2s10"] = r2((fred_out["DGS10"]["last"] - fred_out["DGS2"]["last"]) * 100, 1)
+    if "DGS30" in fred_out and "DGS10" in fred_out:
+        spreads["s10s30"] = r2((fred_out["DGS30"]["last"] - fred_out["DGS10"]["last"]) * 100, 1)
 
-    if "SOFR" in F and "IORB" in F:
-        j = pd.concat([F["SOFR"], F["IORB"]], axis=1, keys=["s", "i"], sort=True).dropna().tail(60)
-        if len(j):
-            out["funding"] = {"series": [{"d": i.strftime("%m-%d"), "v": int(round((r.s - r.i) * 100))} for i, r in j.iterrows()], "last_bp": int(round((j.s.iloc[-1] - j.i.iloc[-1]) * 100)), "date": j.index[-1].strftime("%Y-%m-%d")}
+    # US Net Liquidity (Billions USD) = WALCL/1000 - WTREGEN/1000 - RRPONTSYD
+    liquidity = None
+    if all(k in fred_raw for k in ("WALCL", "WTREGEN", "RRPONTSYD")):
+        df_liq = pd.DataFrame({
+            "walcl": fred_raw["WALCL"] / 1000.0,
+            "tga": fred_raw["WTREGEN"] / 1000.0,
+            "rrp": fred_raw["RRPONTSYD"]
+        }).ffill().dropna()
+        df_liq["net"] = df_liq["walcl"] - df_liq["tga"] - df_liq["rrp"]
+        tail = df_liq.tail(52)
+        liquidity = {
+            "last": r2(df_liq["net"].iloc[-1], 1),
+            "m1": r2(val_ago(df_liq["net"], 30), 1),
+            "y1": r2(val_ago(df_liq["net"], 365), 1),
+            "date": df_liq.index[-1].strftime("%Y-%m-%d"),
+            "series": [{"d": idx.strftime("%Y-%m-%d"), "v": r2(row["net"], 1)} for idx, row in tail.iterrows()]
+        }
 
-    P = price_fn(YF)
-    out["assets"] = {}
-    for k in YF:
-        if k in P:
-            try:
-                out["assets"][k] = dict(asset_stats(P[k], k in ("btc", "eth")), ticker=YF.get(k, k))
-                out["status"][k] = {"ok": True, "obs": P[k].index[-1].strftime("%Y-%m-%d")}
-            except Exception as e:
-                log("stats failed", k, e)
-                out["status"][k] = fail_status(old_status, k, e)
-                if k in old_assets: out["assets"][k] = old_assets[k]
-        else:
-            out["status"][k] = fail_status(old_status, k, "no data")
-            if k in old_assets: out["assets"][k] = old_assets[k]
+    # Funding Stress (SOFR - IORB)
+    funding = None
+    if "SOFR" in fred_raw and "IORB" in fred_raw:
+        df_f = pd.DataFrame({"sofr": fred_raw["SOFR"], "iorb": fred_raw["IORB"]}).ffill().dropna()
+        df_f["sp"] = (df_f["sofr"] - df_f["iorb"]) * 100
+        tail = df_f.tail(60)
+        funding = {
+            "last_bp": r2(tail["sp"].iloc[-1], 1),
+            "date": tail.index[-1].strftime("%Y-%m-%d"),
+            "series": [{"d": idx.strftime("%m-%d"), "v": r2(row["sp"], 1)} for idx, row in tail.iterrows()]
+        }
 
-    ks = [k for k in ["gold", "silver", "copper", "oil"] if k in P]
-    if len(ks) >= 2:
-        C = pd.concat({k: P[k]["Close"] for k in ks}, axis=1, sort=True).dropna()
-        if len(C):
-            yr = C.index[-1].year
-            pre = C[: f"{yr-1}-12-31"]
-            if len(pre):
-                base = pre.iloc[-1]
-                I = (C[f"{yr}-01-01":] / base * 100).round(1); T = thin(I)
-                out["indexed"] = [{"d": i.strftime("%b %d"), **{k: float(r[k]) for k in ks}} for i, r in T.iterrows()]
-                if "copper" in C and "gold" in C and "silver" in C:
-                    cg = (C.copper / C.gold * 1000)[f"{yr}-01-01":]; gs = (C.gold / C.silver)[f"{yr}-01-01":]
-                    if len(cg) and len(gs):
-                        out["ratios"] = {"series": [{"d": i.strftime("%b %d"), "cg": r2(cg[i], 3), "gs": r2(gs[i], 1)} for i in T.index], "cg_now": r2(cg.iloc[-1], 3), "cg_start": r2(cg.iloc[0], 3), "cg_peak": r2(cg.max(), 3), "cg_peak_date": cg.idxmax().strftime("%Y-%m-%d"), "gs_now": r2(gs.iloc[-1], 1), "gs_start": r2(gs.iloc[0], 1)}
+    # Yahoo Finance
+    print(f"Fetching {len(YF_TICKERS)} Yahoo Finance tickers...")
+    assets = {}
+    closes = {}
+    ok_y = 0
+    for key, tk in YF_TICKERS.items():
+        try:
+            df = yf.download(tk, period="2y", progress=False, auto_adjust=True)
+            if df is None or df.empty:
+                raise ValueError("empty")
+            c = df["Close"].squeeze().dropna()
+            if isinstance(c, pd.DataFrame):
+                c = c.iloc[:, 0].dropna()
+            closes[key] = c
+            last = float(c.iloc[-1])
+            dt_last = c.index[-1].strftime("%Y-%m-%d")
+            def pct_ago(days):
+                v = val_ago(c, days)
+                return r2((last / v - 1) * 100, 2) if v and v > 0 else None
+            ytd_sub = c[c.index.year == c.index[-1].year]
+            ytd = r2((last / float(ytd_sub.iloc[0]) - 1) * 100, 2) if len(ytd_sub) > 1 else None
+            c252 = c.tail(252)
+            hi52 = float(c252.max())
+            lo52 = float(c252.min())
+            rets = np.log(c[c > 0] / c[c > 0].shift(1)).dropna()
+            vol30 = r2(rets.tail(30).std() * np.sqrt(252) * 100, 1) if len(rets) >= 20 else None
+            assets[key] = {
+                "ticker": tk, "last": r2(last, 4), "date": dt_last,
+                "d1": r2((last / float(c.iloc[-2]) - 1) * 100, 2) if len(c) >= 2 else None,
+                "w1": pct_ago(7), "m1": pct_ago(30), "m3": pct_ago(90), "ytd": ytd, "y1": pct_ago(365),
+                "hi52": r2(hi52, 4), "lo52": r2(lo52, 4), "from_hi": r2((last / hi52 - 1) * 100, 1),
+                "vol30": vol30,
+                "ma50": r2(c.tail(50).mean(), 4) if len(c) >= 50 else None,
+                "ma200": r2(c.tail(200).mean(), 4) if len(c) >= 200 else None
+            }
+            status[key] = {"ok": True, "obs": dt_last}
+            ok_y += 1
+        except Exception as e:
+            status[key] = {"ok": False, "error": str(e)}
+    print(f"Yahoo Finance done: {ok_y}/{len(YF_TICKERS)} ok")
 
-    cs = [k for k in CORR if k in P]
-    if len(cs) >= 2:
-        R = pd.concat({k: np.log(P[k]["Close"]).diff() for k in cs}, axis=1, sort=True).dropna()
-        if len(R) >= 2:
-            out["corr"] = {"names": cs, "y1": R.tail(252).corr().round(2).values.tolist(), "d60": R.tail(60).corr().round(2).values.tolist(), "n": int(len(R))}
+    # MOVE series
+    move_out = None
+    if "move" in closes:
+        mc = closes["move"]
+        ma200 = mc.rolling(200).mean()
+        tail = pd.DataFrame({"v": mc, "m": ma200}).dropna().tail(75)
+        move_out = {
+            "last": r2(mc.iloc[-1], 1), "ma200": r2(ma200.iloc[-1], 1),
+            "m1": r2(val_ago(mc, 30), 1), "peak_2026": r2(mc.tail(252).max(), 1),
+            "pct_rank": r2((mc < mc.iloc[-1]).mean() * 100, 1),
+            "series": [{"d": idx.strftime("%m-%d"), "v": r2(row["v"], 1), "m": r2(row["m"], 1)} for idx, row in tail.iterrows()]
+        }
 
-    if "move" in P:
-        s = P["move"]["Close"].dropna()
-        if len(s):
-            last = float(s.iloc[-1]); ma = s.rolling(200).mean()
-            since = s["2010":] if len(s["2010":]) > 250 else s
-            out["move"] = {"last": r2(last, 1), "ma200": r2(ma.iloc[-1], 1), "m1": r2(ago(s, 30), 1), "peak_2026": r2(s[f"{s.index[-1].year}":].max(), 1), "pct_rank": r2((since < last).mean() * 100, 0),
-                           "series": [{"d": i.strftime("%m-%d"), "v": r2(v, 1), "m": r2(ma[i], 1)} for i, v in s.tail(75).items()]}
+    # Ratios (Cu/Au x1000 & Au/Ag)
+    ratios = None
+    if all(k in closes for k in ("gold", "silver", "copper")):
+        df_r = pd.DataFrame({"g": closes["gold"], "s": closes["silver"], "c": closes["copper"]}).dropna()
+        df_r = df_r[df_r.index.year == df_r.index[-1].year]
+        if len(df_r) > 5:
+            df_r["cg"] = (df_r["c"] / df_r["g"]) * 1000
+            df_r["gs"] = df_r["g"] / df_r["s"]
+            samp = df_r.iloc[::max(1, len(df_r)//45)]
+            ratios = {
+                "cg_now": r2(df_r["cg"].iloc[-1], 3), "cg_start": r2(df_r["cg"].iloc[0], 3),
+                "cg_peak": r2(df_r["cg"].max(), 3), "cg_peak_date": df_r["cg"].idxmax().strftime("%Y-%m-%d"),
+                "gs_now": r2(df_r["gs"].iloc[-1], 1), "gs_start": r2(df_r["gs"].iloc[0], 1),
+                "series": [{"d": idx.strftime("%b %d"), "cg": r2(row["cg"], 3), "gs": r2(row["gs"], 1)} for idx, row in samp.iterrows()]
+            }
 
-    log("Fetching CFTC COT...")
-    try:
-        out["cot"] = cot_live() if not ARGS.offline else old.get("cot")
-        if out["cot"]: out["status"]["cot"] = {"ok": True, "obs": out["cot"]["date"]}
-    except Exception as e:
-        log("COT failed", e); out["cot"] = old.get("cot"); out["status"]["cot"] = fail_status(old_status, "cot", e)
+    # Correlations
+    corr_out = None
+    c_keys = [k for k in ("spx", "gold", "copper", "oil", "dxy", "btc") if k in closes]
+    if len(c_keys) >= 3:
+        df_c = pd.DataFrame({k: closes[k] for k in c_keys}).dropna()
+        rets = np.log(df_c / df_c.shift(1)).dropna()
+        if len(rets) >= 20:
+            corr_out = {
+                "names": c_keys, "n": len(rets),
+                "d60": [[r2(v, 2) for v in row] for row in rets.tail(60).corr().values],
+                "y1": [[r2(v, 2) for v in row] for row in rets.tail(252).corr().values]
+            }
 
-    for key in ("curve", "spreads", "funding", "assets", "indexed", "ratios", "corr", "move", "cot"):
-        if not out.get(key) and old.get(key):
-            out[key] = old[key]
+    print("Fetching World Bank Macro Map...")
+    world_map = fetch_world_bank()
 
-    return out
+    print("Fetching CFTC COT...")
+    cot = fetch_cot()
+    status["cot"] = {"ok": bool(cot), "obs": cot["date"] if cot else None}
 
-def cot_live():
-    import requests
-    base = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
-    d = requests.get(base, params={"$select": "max(report_date_as_yyyy_mm_dd) as d"}, timeout=(5, 15)).json()[0]["d"]
-    rows = requests.get(base, params={"$where": f"report_date_as_yyyy_mm_dd='{d}'", "$limit": 5000}, timeout=(5, 15)).json()
-    res = []
-    for label, key in COT_MARKETS.items():
-        for r in rows:
-            n = r.get("market_and_exchange_names", "")
-            if key in n and ("CHICAGO MERCANTILE" in n or "CME" in n):
-                res.append({"name": label, "oi": int(float(r["open_interest_all"])), "long": int(float(r["noncomm_positions_long_all"])), "short": int(float(r["noncomm_positions_short_all"])),
-                            "d_long": int(float(r.get("change_in_noncomm_long_all", 0))), "d_short": int(float(r.get("change_in_noncomm_short_all", 0)))}); break
-    return {"date": d[:10], "rows": res}
+    payload = {
+        "generated_at": NOW_UTC.isoformat(timespec="seconds"),
+        "status": status, "fred": fred_out, "macro": macro,
+        "curve": curve, "spreads": spreads, "liquidity": liquidity,
+        "funding": funding, "assets": assets, "move": move_out,
+        "ratios": ratios, "corr": corr_out, "cot": cot, "world_map": world_map
+    }
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    with open(OUT_PATH, "w") as f:
+        json.dump(payload, f)
+    ok_total = sum(1 for v in status.values() if v.get("ok"))
+    print(f"wrote {OUT_PATH} ({ok_total}/{len(status)} sources ok)")
 
-ap = argparse.ArgumentParser(); ap.add_argument("--offline"); ARGS = ap.parse_args()
 if __name__ == "__main__":
-    old = json.loads(OUT.read_text()) if OUT.exists() else {}
-    if ARGS.offline: fred_fn, price_fn = offline_loaders(ARGS.offline)
-    else: fred_fn, price_fn = fred_live, yf_live
-    data = build(fred_fn, price_fn, old)
-    OUT.parent.mkdir(exist_ok=True); tmp = OUT.with_suffix(".tmp"); tmp.write_text(json.dumps(data, separators=(",", ":"))); tmp.replace(OUT)
-    ok = sum(1 for v in data["status"].values() if isinstance(v, dict) and v.get("ok"))
-    log(f"wrote {OUT} ({ok}/{len(data['status'])} sources ok)")
+    main()
