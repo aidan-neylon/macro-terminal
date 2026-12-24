@@ -88,10 +88,15 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 var(--sans);-w
 .ph h3{margin:0;font:600 13.5px var(--sans);color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ph h3 em{font-style:normal;color:var(--cy);font:600 11px var(--mono);background:rgba(56,189,248,.1);padding:2px 7px;border-radius:4px}
 .pb{padding:16px;flex:1;min-width:0}
-.pf{padding:8px 16px;border-top:1px solid rgba(31,35,51,.85);font:11px var(--mono);color:var(--mu);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.pf{padding:8px 16px;border-top:1px solid rgba(31,35,51,.85);font:11px var(--mono);color:var(--mu);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .cv{position:relative;height:275px}
 .cv.sm{height:220px}
 .map-box{width:100%;height:420px}
+
+/* External Reference Links */
+.ext-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ext-link{color:var(--cy);text-decoration:none;font:600 11px var(--mono);padding:2px 8px;border:1px solid rgba(56,189,248,.28);border-radius:4px;background:rgba(56,189,248,.08);transition:.12s}
+.ext-link:hover{border-color:var(--cy);color:#fff;background:rgba(56,189,248,.18)}
 
 /* Context / Analysis / Narrative Box */
 .chart-can{margin-top:14px;padding:12px 14px;background:var(--bg2);border:1px solid var(--bd);border-radius:7px;display:grid;gap:8px}
@@ -524,6 +529,10 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
   const A=D?.assets||{}, F=D?.fred||{}, mac=D?.macro||{}, st=D?.status||{};
   const H=D?.history||{}, HP=H.prices||{}, HM=H.macro||{}, HX=H.cross||{}, CG=D?.crypto_global, RL=D?.regional_live||{};
 
+  // Live CME FedWatch (ZQ Futures) with automatic fallback to docs/manual/fedmon.json
+  const fwLive=!!(D?.fedwatch?.meetings?.length);
+  const FW=fwLive?D.fedwatch:FM;
+
   // Restore saved layout states (sidebar & right rail)
   const sbEl=document.getElementById('sidebar'), railEl=document.getElementById('rightRail'), railBtn=document.getElementById('railToggle');
   if(storeGet('gmt_sb_collapsed')==='1')sbEl.classList.add('collapsed');
@@ -534,7 +543,7 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
     {name:'Central Banks', path:'docs/manual/central_banks.json', obj:CB, cad:'After policy meetings'},
     {name:'Central Bank Odds', path:'docs/manual/odds.json', obj:OD, cad:'Weekly'},
     {name:'Economic Calendar', path:'docs/manual/calendar.json', obj:CAL, cad:'Weekly'},
-    {name:'Fed Rate Monitor', path:'docs/manual/fedmon.json', obj:FM, cad:'Weekly'},
+    {name:'Fed Rate Monitor (Fallback)', path:'docs/manual/fedmon.json', obj:FM, cad:'Backup for live ZQ feed'},
     {name:'Analyst Notes & Scenarios', path:'docs/manual/notes.json', obj:NT, cad:'Weekly'},
     {name:'Trade Ideas', path:'docs/manual/trades.json', obj:TR, cad:'As levels change'}
   ].map(m=>{
@@ -650,21 +659,36 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
   const s3Html=pgHead('Macroeconomics','Historical growth, inflation, labor, consumer, industrial, and fiscal trends by region.')+
     `<div class="bar" id="macro_reg_bar"><button class="btn on" data-iso="USA">United States (FRED)</button><button class="btn" data-iso="DEU">Eurozone</button><button class="btn" data-iso="GBR">United Kingdom</button><button class="btn" data-iso="JPN">Japan</button><button class="btn" data-iso="CHE">Switzerland</button><button class="btn" data-iso="CHN">China</button></div><div id="macro_region_body"></div>`;
 
-  // -------- SECTION 4: CENTRAL BANKS --------
-  const fmAge=ageDays(FM?.updated);
-  const fmWarn=(FM?.stale||(fmAge!=null&&fmAge>14))?`<div class="warn am" style="margin-bottom:10px">Cached snapshot dated <b>${esc(FM.updated)}</b> (${fmAge!=null?fmAge+' days old':'stale'}). Update <code>docs/manual/fedmon.json</code> to refresh.</div>`:'';
-  const fmTbl=FM?`${fmWarn}<div class="sc"><table><tr><th>Meeting</th>${['3.50','3.75','4.00','4.25','4.50','4.75','5.00','5.25','5.50'].map(b=>`<th class="r">${b}</th>`).join('')}<th class="r">Implied Rate</th></tr>${FM.meetings.map(m=>{const ps=m.probs;let a=0,w=0;Object.keys(ps).forEach(x=>{a+=(+x+.125)*ps[x];w+=ps[x]});return `<tr><td class="mono"><b>${esc(m.meeting)}</b></td>${['3.50','3.75','4.00','4.25','4.50','4.75','5.00','5.25','5.50'].map(b=>{const v=ps[b];return `<td class="r" style="background:${v!==undefined?`rgba(109,93,246,${(Math.min(v/60,1)*.45).toFixed(2)})`:'transparent'}">${v!==undefined?v.toFixed(1):''}</td>`}).join('')}<td class="r bl"><b>${w?(a/w).toFixed(2)+'%':'–'}</b></td></tr>`}).join('')}</table></div>${canBox('can_fm')}`:'';
-  const s4Html=pgHead('Central Banks & Monetary Policy','Policy rates, market-implied expectations, yield curves, and sovereign fiscal conditions.')+
+  // -------- SECTION 4: CENTRAL BANKS (LIVE CME FEDWATCH WIRED) --------
+  const fwBuckets=FW?.meetings?.length
+    ? [...new Set(FW.meetings.flatMap(m=>Object.keys(m.probs||{})))].sort((a,b)=>parseFloat(a)-parseFloat(b))
+    : ['4.00','4.25','4.50','4.75','5.00'];
+  const fwAge=ageDays(FW?.updated);
+  const fwWarn=(!fwLive&&(FW?.stale||(fwAge!=null&&fwAge>14)))
+    ? `<div class="warn am" style="margin-bottom:10px">Using manual fallback snapshot dated <b>${esc(FW.updated)}</b> (${fwAge!=null?fwAge+' days old':'stale'}). Run GitHub Actions to compute live CME ZQ futures odds.</div>`
+    : '';
+  const fwLinks=`<div class="ext-links"><span>Verify Live:</span><a class="ext-link" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool" target="_blank" rel="noopener noreferrer">CME FedWatch ↗</a><a class="ext-link" href="https://www.investing.com/central-banks/fed-rate-monitor" target="_blank" rel="noopener noreferrer">Investing.com ↗</a><a class="ext-link" href="https://rateprobability.com/fed" target="_blank" rel="noopener noreferrer">RateProbability ↗</a></div>`;
+  const fwTag=fwLive?`LIVE · ZQ Futures (${FW.updated})`:`Manual Fallback (${FW?.updated||'–'})`;
+  const fwFoot=FW?`<span>${fwLive?`Source: Live CBOT 30-Day Fed Funds Futures · Current Target ${esc(FW.current_range||'–')}${FW.effr!=null?` · EFFR ${FW.effr}%`:''}`:`Source: ${esc(FW.source||'docs/manual/fedmon.json')} · Updated ${esc(FW.updated)}`}</span>${fwLinks}`:fwLinks;
+  const fmTbl=FW?.meetings?.length?`${fwWarn}<div class="sc"><table><tr><th>FOMC Meeting</th>${fwBuckets.map(b=>`<th class="r">${b}–${(+b+0.25).toFixed(2)}%</th>`).join('')}<th class="r">Implied Rate</th></tr>${FW.meetings.map(m=>{
+    const ps=m.probs||{};
+    let imp=m.implied_rate;
+    if(imp==null){let a=0,w=0;Object.keys(ps).forEach(x=>{a+=(+x+.125)*ps[x];w+=ps[x]});imp=w?(a/w):null;}
+    const sub=m.contract?`<div class="mu mono" style="font-size:10.5px">${esc(m.contract)} @ ${nf(m.future_price,3)}</div>`:'';
+    return `<tr><td class="mono"><b>${esc(m.meeting)}</b>${sub}</td>${fwBuckets.map(b=>{const v=ps[b];return `<td class="r" style="background:${v!==undefined?`rgba(109,93,246,${(Math.min(v/60,1)*.48).toFixed(2)})`:'transparent'}">${v!==undefined?v.toFixed(1)+'%':''}</td>`}).join('')}<td class="r bl"><b>${imp!=null?Number(imp).toFixed(2)+'%':'–'}</b></td></tr>`;
+  }).join('')}</table></div>${canBox('can_fm')}`:'';
+
+  const s4Html=pgHead('Central Banks & Monetary Policy','Policy rates, live CME FedWatch futures probabilities, yield curves, and sovereign fiscal conditions.')+
     `<div class="grid g2">
       ${panel('Central Bank Policy & Guidance','Major Banks','Official benchmark interest rates, next policy meetings, and most recent central bank actions.',CB?`<div class="sc"><table><tr><th>Bank</th><th class="r">Policy Rate</th><th>Next Meeting</th><th>Latest Decision &amp; Guidance</th></tr>${CB.banks.map(b=>`<tr><td><b>${esc(b.bank)}</b></td><td class="r bl"><b>${esc(b.rate)}</b></td><td class="mono">${esc(b.next)}</td><td class="mu">${esc(b.last)}</td></tr>`).join('')}</table></div>`:'<div class="warn">No central_banks.json</div>',CB?`<span>Updated ${esc(CB.updated)} · Single source synced to Map &amp; FX</span>`:'')}
-      ${panel('Next-Meeting Market-Implied Odds','Hike / Hold / Cut %','What interest-rate futures and swaps currently price for each bank’s next meeting (not official forecasts).',`<div class="cv"><canvas id="c_cb_next"></canvas></div>${canBox('can_cb_next')}`)}
+      ${panel('Next-Meeting Market-Implied Odds',fwLive?'Fed Live (ZQ) + Swaps':'Hike / Hold / Cut %','What interest-rate futures and swaps currently price for each bank’s next meeting (not official forecasts).',`<div class="cv"><canvas id="c_cb_next"></canvas></div>${canBox('can_cb_next')}`,fwLive?`<span>Fed bar auto-synced from live CME ZQ futures (${esc(FW.updated)})</span>`:'')}
     </div>
-    <div style="margin-top:18px">${panel('Meeting-by-Meeting Rate Path & Fiscal Context','Select Bank','Click any central bank to inspect implied future policy rates alongside inflation and public debt.',`<div id="cb_odds_box"></div>`)}</div>
+    <div style="margin-top:18px">${panel('Meeting-by-Meeting Rate Path & Fiscal Context',fwLive?'Fed Live (ZQ) · Select Bank':'Select Bank','Click any central bank to inspect implied future policy rates alongside inflation and public debt.',`<div id="cb_odds_box"></div>`)}</div>
     <div class="grid g2" style="margin-top:18px">
       ${panel('US Treasury Yield Curve Analysis','6-Timeframe Interactive','Toggle historical curve snapshots to see whether short or long borrowing rates drove recent shifts.',`<div class="bar" id="cb_curve_toggles"><button class="btn on" data-tf="now">Now</button><button class="btn on" data-tf="m1">1M</button><button class="btn" data-tf="m3">3M</button><button class="btn" data-tf="m6">6M</button><button class="btn" data-tf="m9">9M</button><button class="btn on" data-tf="y1">1Y</button></div><div class="cv"><canvas id="c_cb_curve6"></canvas></div>${canBox('can_cb_curve')}`)}
       ${panel('Central Bank Narrative & Fiscal Conditions','Monetary Policy Assessment','Connects monetary policy stance with inflation targets and government debt servicing pressure.',`<div class="prose">${NT?.narrative?.[1]?`<p><b>${esc(NT.narrative[1].title)}</b></p><p>${NT.narrative[1].text.replace(/<(?!\/?b>)[^>]*>/g,'')}</p>`:''}<div class="insight" style="margin-top:12px"><b>Fiscal Context:</b> US Federal Debt-to-GDP sits at <b>${mac.debt_gdp!=null?N(mac.debt_gdp,1)+'%':'–'}</b>, while Japan is ${getWorldVal(D,'debt','JPN')?.val??'–'}% and UK ${getWorldVal(D,'debt','GBR')?.val??'–'}%.</div></div>`)}
     </div>`+
-    (fmTbl?`<div style="margin-top:18px">${panel('Federal Reserve Rate Monitor Heatmap','Probability (%)','Shows market-implied probability of each target Federal Reserve rate range across upcoming meetings.',fmTbl)}</div>`:'');
+    (fmTbl?`<div style="margin-top:18px">${panel('Federal Reserve Rate Monitor Heatmap',fwTag,'Market-implied probability of each Federal Reserve target rate range across upcoming FOMC meetings, computed using CME FedWatch methodology from live CBOT 30-Day Fed Funds Futures.',fmTbl,fwFoot)}</div>`:'');
 
   // -------- SECTION 5: CURRENCIES --------
   const fxOpts=[['dxy','DXY'],['eurusd','EUR/USD'],['gbpusd','GBP/USD'],['usdjpy','USD/JPY'],['usdchf','USD/CHF']];
@@ -762,7 +786,7 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
     </div>`+
     (CAL?`<div style="margin-top:18px">${panel('Economic Event Calendar','Dynamic Filter','Filter upcoming macro releases by date group, currency, or high impact. Green Actual = stronger than forecast for that currency.',`${calWarn}<div id="calbox"></div>`,`<span>Source: docs/manual/calendar.json · Updated ${esc(CAL.updated)}</span>`)}</div>`:'');
 
-  // -------- SECTION 12: MACRO OUTLOOK (3-CARD SCENARIOS) --------
+  // -------- SECTION 12: MACRO OUTLOOK --------
   const liqChg1m=D?.liquidity&&D.liquidity.m1!=null?(D.liquidity.last-D.liquidity.m1):null;
   const ecoReg=mac.gdp_qoq_saar>=2?(mac.unrate>=4.3?'Late-Cycle Slowdown':'Expansion (Late-Cycle)'):mac.gdp_qoq_saar<0?'Contraction':'Slowdown';
   const ecoCls=ecoReg.includes('Expansion')?'up':ecoReg.includes('Contraction')?'dn':'';
@@ -804,7 +828,7 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
     return `<tr><td class="mono"><b>${esc(k)}</b></td><td><span class="badge ${v.ok?'b-up':'b-dn'}">${v.ok?'LIVE':'ERROR'}</span></td><td class="r mu">${esc(v.obs||v.error||'–')}</td><td class="r mono mu">${a!=null?a+'d':'–'}</td></tr>`;
   }).join('')}</table></div>`;
 
-  const sSysHtml=pgHead('System & Data Pipeline','Freshness audit for both manual research JSON files and automated FRED, Yahoo Finance, CoinGecko, World Bank, and CFTC feeds.')+
+  const sSysHtml=pgHead('System & Data Pipeline','Freshness audit for both manual research JSON files and automated FRED, Yahoo Finance, CME ZQ Futures, CoinGecko, World Bank, and CFTC feeds.')+
     panel('Manual Research Files Freshness',`${manualFiles.length - staleManual}/${manualFiles.length} Current`,'Green = updated within 7 days. Amber = 8–14 days old. Red = over 14 days old or flagged stale.',manTbl)+
     `<div style="margin-top:18px">${panel('Automated Data Pipeline',`${okN}/${totN} Live`,'Updated hourly by GitHub Actions (scripts/update_data.py).',autoTbl,D?`<span>Last pipeline run: ${esc(D.generated_at)}</span>`:'')}</div>`;
 
@@ -1105,13 +1129,32 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
   }
   const drawOvCurve=bindCurve('c_curve6','curve_toggles','can_ov_curve'), drawCbCurve=bindCurve('c_cb_curve6','cb_curve_toggles','can_cb_curve');
 
-  // -------- SECTION 4 ODDS --------
-  if(OD){
-    const box=document.getElementById('cb_odds_box'); let sel=Object.keys(OD.banks)[0];
+  // -------- SECTION 4 ODDS (AUTO-SYNCED FED LIVE ZQ FUTURES) --------
+  if(OD || fwLive){
+    const box=document.getElementById('cb_odds_box');
+    const banksMap=OD?.banks ? {...OD.banks} : {};
+    if(!banksMap.Fed && fwLive)banksMap.Fed={n:'Federal Reserve (FOMC)',view:'',rows:[]};
+    const bankKeys=Object.keys(banksMap);
+    let sel=bankKeys[0];
     const bankIso={Fed:'USA',ECB:'DEU',BoE:'GBR',BoJ:'JPN',SNB:'CHE',RBA:'AUS',BoC:'CAN'};
     const drawOdds=()=>{
-      const b=OD.banks[sel], iso=bankIso[sel], dbt=iso?getWorldVal(D,'debt',iso):null, inf=(iso&&RL[iso]?.inflation)||getWorldVal(D,'inflation',iso);
-      box.innerHTML=`<div class="bar">${Object.keys(OD.banks).map(x=>`<button class="btn ${x===sel?'on':''}" data-b="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="country-card"><div><b>${esc(b.n)}</b><div class="mu" style="font-size:12px;margin-top:2px">${esc(b.view)}</div></div><div class="mono" style="font-size:12px;text-align:right"><div>Inflation: <b class="bl">${inf?N(inf.val)+'%':'–'}</b></div><div>Debt/GDP: <b class="vi">${dbt?N(dbt.val)+'%':'–'}</b></div></div></div><div class="sc"><table><tr><th>Meeting</th><th class="r">Hike</th><th class="r">Hold</th><th class="r">Cut</th><th class="r">Implied Rate</th><th>Note</th></tr>${b.rows.map(r=>`<tr><td class="mono"><b>${esc(r[0])}</b></td><td class="r dn">${esc(r[1])}</td><td class="r mu">${esc(r[2])}</td><td class="r up">${esc(r[3])}</td><td class="r bl"><b>${esc(r[4])}</b></td><td class="mu">${esc(r[5])}</td></tr>`).join('')}</table></div>`;
+      const b=banksMap[sel], iso=bankIso[sel], dbt=iso?getWorldVal(D,'debt',iso):null;
+      const inf=(iso==='USA'&&mac.cpi_yoy!=null)?{val:mac.cpi_yoy}:((iso&&RL[iso]?.inflation)||getWorldVal(D,'inflation',iso));
+      const useLiveFed=(sel==='Fed'&&fwLive);
+      const viewTxt=useLiveFed
+        ? `Live CME 30-Day Fed Funds Futures (${FW.updated}) · Target ${FW.current_range}${FW.effr!=null?` · EFFR ${FW.effr}%`:''}`
+        : b.view;
+      const rows=useLiveFed
+        ? FW.meetings.map(m=>[
+            m.meeting,
+            m.hike!=null?m.hike.toFixed(1)+'%':'–',
+            m.hold!=null?m.hold.toFixed(1)+'%':'–',
+            m.cut!=null?m.cut.toFixed(1)+'%':'–',
+            m.implied_rate!=null?m.implied_rate.toFixed(2)+'%':'–',
+            m.contract?`${m.contract} @ ${nf(m.future_price,3)}`:'CME ZQ Futures'
+          ])
+        : b.rows;
+      box.innerHTML=`<div class="bar">${bankKeys.map(x=>`<button class="btn ${x===sel?'on':''}" data-b="${esc(x)}">${esc(x)}${x==='Fed'&&fwLive?' · LIVE':''}</button>`).join('')}</div><div class="country-card"><div><b>${esc(b.n)}</b><div class="mu" style="font-size:12px;margin-top:2px">${esc(viewTxt)}</div></div><div class="mono" style="font-size:12px;text-align:right"><div>Inflation: <b class="bl">${inf?N(inf.val)+'%':'–'}</b></div><div>Debt/GDP: <b class="vi">${dbt?N(dbt.val)+'%':'–'}</b></div></div></div><div class="sc"><table><tr><th>Meeting</th><th class="r">Hike</th><th class="r">Hold</th><th class="r">Cut</th><th class="r">Implied Rate</th><th>${useLiveFed?'Futures Contract':'Note'}</th></tr>${rows.map(r=>`<tr><td class="mono"><b>${esc(r[0])}</b></td><td class="r dn">${esc(r[1])}</td><td class="r mu">${esc(r[2])}</td><td class="r up">${esc(r[3])}</td><td class="r bl"><b>${esc(r[4])}</b></td><td class="mu mono">${esc(r[5])}</td></tr>`).join('')}</table></div>`;
       box.querySelectorAll('button').forEach(e=>e.onclick=()=>{sel=e.dataset.b;drawOdds()});
     };
     drawOdds();
@@ -1206,16 +1249,28 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
     }
     if(v==='s4'&&!drawn.s4){
       drawn.s4=true; drawCbCurve();
-      if(OD?.next_meeting_chart){
-        const NX=OD.next_meeting_chart;
-        mkChart('c_cb_next',{type:'bar',data:{labels:NX.map(x=>x.n),datasets:[{label:'Hike',data:NX.map(x=>x.hike),backgroundColor:'#EF4444'},{label:'Hold',data:NX.map(x=>x.hold),backgroundColor:'#1F2333'},{label:'Cut',data:NX.map(x=>x.cut),backgroundColor:'#22C55E'}]},options:{responsive:true,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100}},plugins:{legend:{labels:{boxWidth:10}}}}});
-        const cuts=NX.filter(x=>x.cut>=50).map(x=>`${x.n} (${x.cut}%)`), hikes=NX.filter(x=>x.hike>=50).map(x=>`${x.n} (${x.hike}%)`), holds=NX.filter(x=>x.hold>=50).map(x=>x.n);
+      const baseNX=OD?.next_meeting_chart ? OD.next_meeting_chart.map(x=>({...x})) : [];
+      if(fwLive&&FW.meetings[0]){
+        const m0=FW.meetings[0], idx=baseNX.findIndex(x=>/^fed$/i.test(x.n));
+        const fedBar={n:'Fed',hike:m0.hike??0,hold:m0.hold??0,cut:m0.cut??0};
+        if(idx>=0)baseNX[idx]=fedBar; else baseNX.unshift(fedBar);
+      }
+      if(baseNX.length){
+        mkChart('c_cb_next',{type:'bar',data:{labels:baseNX.map(x=>x.n),datasets:[{label:'Hike',data:baseNX.map(x=>x.hike),backgroundColor:'#EF4444'},{label:'Hold',data:baseNX.map(x=>x.hold),backgroundColor:'#1F2333'},{label:'Cut',data:baseNX.map(x=>x.cut),backgroundColor:'#22C55E'}]},options:{responsive:true,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100}},plugins:{legend:{labels:{boxWidth:10}}}}});
+        const cuts=baseNX.filter(x=>x.cut>=50).map(x=>`${x.n} (${x.cut}%)`), hikes=baseNX.filter(x=>x.hike>=50).map(x=>`${x.n} (${x.hike}%)`), holds=baseNX.filter(x=>x.hold>=50).map(x=>x.n);
         setCan('can_cb_next','Market-implied probabilities from interest-rate futures and swaps for each central bank’s next scheduled meeting (not official central bank forecasts).',`Majority priced for <b>Cut:</b> ${cuts.length?cuts.join(', '):'none'} · <b>Hold:</b> ${holds.length?holds.join(', '):'none'} · <b>Hike:</b> ${hikes.length?hikes.join(', '):'none'}.`,'Divergence between central banks (one holding or hiking while another cuts) is one of the primary drivers of major currency pairs and international bond spreads.');
-      }else setCan('can_cb_next','Market-implied next-meeting probabilities.','No odds.json loaded.','Update docs/manual/odds.json to populate.');
-      if(FM?.meetings?.length){
+      }else setCan('can_cb_next','Market-implied next-meeting probabilities.','No odds data loaded.','Update docs/manual/odds.json or run the ZQ futures updater.');
+      if(FW?.meetings?.length){
         const topBucket=m=>{const e=Object.entries(m.probs||{}).sort((a,b)=>b[1]-a[1])[0];return e?`${e[0]}–${(+e[0]+0.25).toFixed(2)}% (${e[1].toFixed(1)}%)`:'–';};
-        const m0=FM.meetings[0], mLast=FM.meetings[FM.meetings.length-1];
-        setCan('can_fm','Probability distribution of target Federal Reserve rate ranges at upcoming policy meetings. Darker indigo shading indicates stronger market consensus.',`Next meeting (${esc(m0.meeting)}) highest odds: <b>${topBucket(m0)}</b>. Furthest meeting (${esc(mLast.meeting)}): <b>${topBucket(mLast)}</b>.${FM.stale?` Note: cached snapshot dated ${esc(FM.updated)}.`:''}`,'Markets repricing faster cuts usually lifts bonds and growth stocks while softening the US Dollar; shifting toward holds or hikes tends to have the opposite effect.');
+        const m0=FW.meetings[0], mLast=FW.meetings[FW.meetings.length-1];
+        const i0=m0.implied_rate, iLast=mLast.implied_rate, diffBp=(i0!=null&&iLast!=null)?(iLast-i0)*100:null;
+        const tone=diffBp==null?'':diffBp>15?'dn':diffBp<-15?'up':'';
+        setCan('can_fm',
+          'Probability distribution of target Federal Reserve rate ranges across upcoming FOMC meetings, computed using CME FedWatch methodology from 30-Day Fed Funds Futures (ZQ).',
+          `Next meeting (${esc(m0.meeting)}) highest odds: <b>${topBucket(m0)}</b>. Furthest meeting (${esc(mLast.meeting)}): <b>${topBucket(mLast)}</b>.${diffBp!=null?` Implied path shift: <b>${diffBp>=0?'+':''}${diffBp.toFixed(0)} bp</b>.`:''}`,
+          diffBp!=null&&diffBp>15?'Futures are pricing additional tightening ahead, which tends to keep short-term Treasury yields elevated, support the US Dollar, and weigh on long-duration growth valuations.':diffBp!=null&&diffBp<-15?'Futures are pricing rate cuts ahead, which generally lifts bonds and rate-sensitive growth stocks while softening the US Dollar.':'Futures point to a broadly steady policy path, keeping markets focused on incoming inflation and payroll releases for the next directional break.',
+          tone
+        );
       }
     }
     if(v==='s5'&&!drawn.s5){drawn.s5=true; fxWidget.init();}
