@@ -1,4 +1,4 @@
-import os, re, json, math, datetime as dt
+import os, re, json, math, calendar, datetime as dt
 import requests
 import numpy as np
 import pandas as pd
@@ -20,12 +20,21 @@ FRED_SERIES = [
     "PAYEMS", "ICSA", "RSAFS", "INDPRO", "GFDEGDQ188S"
 ]
 
-# Monthly regional FRED/Eurostat feeds (used in Section 3 when fresher than annual World Bank)
 REGIONAL_FRED = {
     "DEU": {
         "inflation": ("CP0000EZ19M086NEST", True, "FRED / Eurostat (Monthly)"),
         "unemployment": ("LRHUTTTTEZM156S", False, "FRED / Eurostat (Monthly)")
     }
+}
+
+# Official revised FOMC rate-decision schedule (Oct 2027 is strategy-only, no rate decision)
+FOMC_MEETINGS = [
+    (2027, 1, 27), (2027, 3, 17), (2027, 4, 28), (2027, 6, 9),
+    (2027, 7, 28), (2027, 9, 15), (2027, 11, 17), (2028, 1, 26)
+]
+ZQ_MONTH_CODES = {
+    1: "F", 2: "G", 3: "H", 4: "J", 5: "K", 6: "M",
+    7: "N", 8: "Q", 9: "U", 10: "V", 11: "X", 12: "Z"
 }
 
 YF_TICKERS = {
@@ -65,7 +74,6 @@ REGIONS = {
     "SAU": "Middle East & Africa", "ARE": "Middle East & Africa", "ZAF": "Middle East & Africa", "EGY": "Middle East & Africa", "NGA": "Middle East & Africa", "ISR": "Middle East & Africa"
 }
 
-# Fallback policy rates for countries not listed in docs/manual/central_banks.json
 POLICY_RATES_BASE = [
     ("USA", "United States", 4.125, 3.875, "2026-12-09"),
     ("DEU", "Germany (ECB)", 2.75, 2.50, "2026-12-17"),
@@ -151,16 +159,19 @@ def load_synced_policy_rates():
         c[0]: {"iso": c[0], "name": c[1], "region": REGIONS.get(c[0], "Other"), "val": c[2], "prev": c[3], "date": c[4]}
         for c in POLICY_RATES_BASE
     }
-    src_date = None
+    src_date, fed_lower = None, None
     try:
         with open(CB_MANUAL_PATH, "r", encoding="utf-8") as f:
             cb = json.load(f)
         src_date = cb.get("updated")
         for b in cb.get("banks", []):
             bname = str(b.get("bank", "")).lower()
-            rate_val = parse_rate_str(b.get("rate"))
-            if rate_val is None:
+            nums = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", str(b.get("rate") or ""))]
+            if not nums:
                 continue
+            rate_val = r2((nums[0] + nums[1]) / 2.0, 3) if len(nums) >= 2 else r2(nums[0], 3)
+            if "federal reserve" in bname or bname.strip() == "fed":
+                fed_lower = round(nums[0], 2)
             for keys, isos in BANK_TO_ISOS:
                 if any(k in bname for k in keys):
                     for iso in isos:
@@ -172,7 +183,139 @@ def load_synced_policy_rates():
         print(f"Synced policy rates from central_banks.json (updated {src_date})")
     except Exception as e:
         print(f"Using fallback policy rates ({e})")
-    return list(by_iso.values()), src_date
+    return list(by_iso.values()), src_date, fed_lower
+
+def zq_ticker(year, month):
+    return f"ZQ{ZQ_MONTH_CODES[month]}{str(year)[-2:]}.CBT"
+
+def fetch_fedwatch(fred_raw, fed_lower=None):
+    """Computes live CME FedWatch / Investing.com probabilities from CBOT 30-Day Fed Funds Futures (ZQ)."""
+    today = NOW_UTC.date()
+    upcoming = [m for m in FOMC_MEETINGS if dt.date(*m) > today]
+    if not upcoming:
+        return None
+    meeting_ym = {(y, m) for y, m, _ in FOMC_MEETINGS}
+
+    # Determine required ZQ contract months
+    needed = set()
+    for y, m, _ in upcoming:
+        needed.add((y, m))
+        ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+        if (ny, nm) not in meeting_ym:
+            needed.add((ny, nm))
+
+    zq_prices, zq_dates = {}, {}
+    for y, m in sorted(needed):
+        tk = zq_ticker(y, m)
+        try:
+            df = yf.download(tk, period="10d", progress=False, auto_adjust=False)
+            if df is None or df.empty:
+                continue
+            c = df["Close"]
+            if isinstance(c, pd.DataFrame):
+                c = c.iloc[:, 0]
+            c = c.dropna()
+            if not len(c):
+                continue
+            px = float(c.iloc[-1])
+            if 80.0 < px < 100.0:
+                zq_prices[(y, m)] = px
+                zq_dates[(y, m)] = c.index[-1].strftime("%Y-%m-%d")
+        except Exception:
+            pass
+
+    if not zq_prices:
+        return None
+
+    effr = float(fred_raw["EFFR"].iloc[-1]) if "EFFR" in fred_raw and len(fred_raw["EFFR"]) else None
+    if fed_lower is None:
+        fed_lower = round(math.floor((effr if effr is not None else 4.125) * 4.0) / 4.0, 2)
+    r_start = effr if effr is not None else (fed_lower + 0.125)
+
+    dist = {round(fed_lower, 2): 100.0}
+    meetings_out = []
+    latest_obs = max(zq_dates.values())
+
+    for y, m, d in upcoming:
+        ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+        days_in_m = calendar.monthrange(y, m)[1]
+        r_end, used_tk, used_px = None, None, None
+
+        # CME FedWatch rule: prefer clean non-meeting next month when available
+        if (ny, nm) not in meeting_ym and (ny, nm) in zq_prices:
+            used_px = zq_prices[(ny, nm)]
+            used_tk = zq_ticker(ny, nm)
+            r_end = 100.0 - used_px
+        elif (y, m) in zq_prices and days_in_m > d:
+            used_px = zq_prices[(y, m)]
+            used_tk = zq_ticker(y, m)
+            r_avg = 100.0 - used_px
+            r_end = (days_in_m / (days_in_m - d)) * (r_avg - (d / days_in_m) * r_start)
+        else:
+            break
+
+        delta = r_end - r_start
+        u = max(-4.0, min(4.0, delta / 0.25))
+
+        new_dist = {}
+        if u >= 0:
+            k = int(math.floor(u))
+            p_hi = u - k
+            p_lo = 1.0 - p_hi
+            for b, prob in dist.items():
+                b_lo = round(b + 0.25 * k, 2)
+                b_hi = round(b + 0.25 * (k + 1), 2)
+                new_dist[b_lo] = new_dist.get(b_lo, 0.0) + prob * p_lo
+                new_dist[b_hi] = new_dist.get(b_hi, 0.0) + prob * p_hi
+            m_hike = round((p_hi if k == 0 else 1.0) * 100.0, 1)
+            m_hold = round((p_lo if k == 0 else 0.0) * 100.0, 1)
+            m_cut = 0.0
+        else:
+            au = -u
+            k = int(math.floor(au))
+            p_hi = au - k
+            p_lo = 1.0 - p_hi
+            for b, prob in dist.items():
+                b_lo = round(b - 0.25 * k, 2)
+                b_hi = round(b - 0.25 * (k + 1), 2)
+                new_dist[b_lo] = new_dist.get(b_lo, 0.0) + prob * p_lo
+                new_dist[b_hi] = new_dist.get(b_hi, 0.0) + prob * p_hi
+            m_cut = round((p_hi if k == 0 else 1.0) * 100.0, 1)
+            m_hold = round((p_lo if k == 0 else 0.0) * 100.0, 1)
+            m_hike = 0.0
+
+        dist = new_dist
+        # Clean buckets >= 0.1% and normalize to 100.0%
+        clean = {f"{b:.2f}": round(v, 1) for b, v in sorted(dist.items()) if v >= 0.1}
+        tot = sum(clean.values())
+        if clean and abs(tot - 100.0) > 0.01:
+            top_k = max(clean, key=clean.get)
+            clean[top_k] = round(clean[top_k] + (100.0 - tot), 1)
+
+        meetings_out.append({
+            "meeting": dt.date(y, m, d).strftime("%b %d, %Y"),
+            "date": f"{y:04d}-{m:02d}-{d:02d}",
+            "contract": used_tk,
+            "future_price": r2(used_px, 3),
+            "implied_rate": r2(r_end, 2),
+            "hike": m_hike,
+            "hold": m_hold,
+            "cut": m_cut,
+            "probs": clean
+        })
+        r_start = r_end
+
+    if not meetings_out:
+        return None
+    print(f"CME FedWatch (ZQ futures) computed for {len(meetings_out)} FOMC meetings (obs {latest_obs})")
+    return {
+        "updated": latest_obs,
+        "stale": False,
+        "source": "Live CME 30-Day Fed Funds Futures (ZQ via Yahoo Finance · CME FedWatch methodology)",
+        "current_range": f"{fed_lower:.2f}%–{fed_lower + 0.25:.2f}%",
+        "effr": r2(effr, 2),
+        "meetings": meetings_out
+    }
 
 def fetch_fred(sid):
     if FRED_KEY:
@@ -322,7 +465,6 @@ def main():
             print(f"FRED failed {sid}: {e}")
     print(f"FRED done: {ok_f}/{len(FRED_SERIES)} ok")
 
-    # Monthly Regional Macro (Eurozone via FRED / Eurostat)
     regional_live = {}
     for iso, specs in REGIONAL_FRED.items():
         regional_live[iso] = {}
@@ -335,17 +477,14 @@ def main():
                     regional_live[iso][metric] = {
                         "val": r2(series.iloc[-1], 2),
                         "prev": r2(series.iloc[-2], 2) if len(series) > 1 else None,
-                        "date": obs_d,
-                        "source": src_lbl
+                        "date": obs_d, "source": src_lbl
                     }
                     status[sid] = {"ok": True, "obs": obs_d}
             except Exception as e:
                 status[sid] = {"ok": False, "error": str(e)}
                 print(f"Regional FRED failed {sid}: {e}")
 
-    # Macro derived metrics & historical series
-    macro = {}
-    hist_macro = {}
+    macro, hist_macro = {}, {}
 
     if "GDPC1" in fred_raw and len(fred_raw["GDPC1"]) >= 5:
         g = fred_raw["GDPC1"]
@@ -457,7 +596,6 @@ def main():
         if sid in fred_raw:
             hist_macro[out_k] = to_points(fred_raw[sid].resample("W-FRI").last().dropna(), 104, dec)
 
-    # 6-Timeframe Yield Curve
     curve = []
     for label, sid in [("1Y","DGS1"),("2Y","DGS2"),("5Y","DGS5"),("10Y","DGS10"),("20Y","DGS20"),("30Y","DGS30")]:
         if sid in fred_out:
@@ -470,9 +608,7 @@ def main():
     if "DGS30" in fred_out and "DGS10" in fred_out:
         spreads["s10s30"] = r2((fred_out["DGS30"]["last"] - fred_out["DGS10"]["last"]) * 100, 1)
 
-    # US Net Liquidity (Billions USD) — 104 weeks
-    liquidity = None
-    df_liq_weekly = None
+    liquidity, df_liq_weekly = None, None
     if all(k in fred_raw for k in ("WALCL", "WTREGEN", "RRPONTSYD")):
         df_liq = pd.DataFrame({
             "walcl": fred_raw["WALCL"] / 1000.0,
@@ -490,7 +626,6 @@ def main():
             "series": [{"d": idx.strftime("%Y-%m-%d"), "v": r2(val, 1)} for idx, val in tail.items()]
         }
 
-    # Funding Stress (SOFR - IORB)
     funding = None
     if "SOFR" in fred_raw and "IORB" in fred_raw:
         df_f = pd.DataFrame({"sofr": fred_raw["SOFR"], "iorb": fred_raw["IORB"]}).ffill().dropna()
@@ -502,7 +637,6 @@ def main():
             "series": [{"d": idx.strftime("%m-%d"), "v": r2(row["sp"], 1)} for idx, row in tail.iterrows()]
         }
 
-    # Yahoo Finance
     print(f"Fetching {len(YF_TICKERS)} Yahoo Finance tickers...")
     assets, closes, ok_y = {}, {}, 0
     for key, tk in YF_TICKERS.items():
@@ -629,8 +763,17 @@ def main():
         print(f"CoinGecko failed: {e}")
 
     print("Syncing policy rates & fetching World Bank Macro Map...")
-    policy_countries, cb_src_date = load_synced_policy_rates()
+    policy_countries, cb_src_date, fed_lower = load_synced_policy_rates()
     world_map = fetch_world_bank(policy_countries, cb_src_date)
+
+    print("Computing live CME FedWatch probabilities from ZQ futures...")
+    fedwatch = None
+    try:
+        fedwatch = fetch_fedwatch(fred_raw, fed_lower)
+        status["fedwatch_zq"] = {"ok": bool(fedwatch), "obs": fedwatch["updated"] if fedwatch else None}
+    except Exception as e:
+        status["fedwatch_zq"] = {"ok": False, "error": str(e)}
+        print(f"FedWatch ZQ failed: {e}")
 
     print("Fetching CFTC COT...")
     cot = fetch_cot()
@@ -639,7 +782,7 @@ def main():
     payload = {
         "generated_at": NOW_UTC.isoformat(timespec="seconds"),
         "status": status, "fred": fred_out, "macro": macro,
-        "regional_live": regional_live,
+        "regional_live": regional_live, "fedwatch": fedwatch,
         "curve": curve, "spreads": spreads, "liquidity": liquidity,
         "funding": funding, "assets": assets, "move": move_out,
         "ratios": ratios, "corr": corr_out, "cot": cot,
