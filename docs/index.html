@@ -208,6 +208,33 @@ tr:hover td{background:rgba(109,93,246,.06)}
 .wl-px b{display:block;font-size:12.5px;color:var(--tx)}
 .wl-px span{display:block;font-size:11px;font-weight:600}
 .spark{display:block;overflow:visible}
+
+/* Section 14: Passive Core Action Card (Dev-A) */
+.pc-banner{padding:15px 18px;border-radius:8px;border:1px solid var(--bd);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.pc-banner.ok{background:var(--up-bg);border-color:rgba(34,197,94,.4)}
+.pc-banner.warning{background:var(--warn-bg);border-color:rgba(245,158,11,.48)}
+.pc-banner.danger{background:var(--dn-bg);border-color:rgba(239,68,68,.65)}
+.pc-banner-main{font:700 15.5px var(--sans);letter-spacing:.01em}
+.pc-banner.ok .pc-banner-main{color:var(--up)}
+.pc-banner.warning .pc-banner-main{color:var(--warn)}
+.pc-banner.danger .pc-banner-main{color:var(--dn)}
+.pc-banner-sub{font-size:12.5px;color:var(--tx2);margin-top:3px}
+.pc-kv{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.06);gap:10px}
+.pc-kv:last-child{border-bottom:none}
+.pc-kv span{color:var(--tx2)}
+.pc-kv b{font-family:var(--mono);color:var(--tx)}
+.pc-groups{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pc-gchip{flex:1 1 54px;text-align:center;padding:7px 4px;border-radius:6px;background:var(--bg2);border:1px solid var(--bd);font-size:11px}
+.pc-gchip small{display:block;color:var(--mu);font-weight:600}
+.pc-gchip b{display:block;font:700 13.5px var(--mono);margin-top:2px}
+.pc-in{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:5px 8px;width:108px;font:600 12.5px var(--mono);text-align:right;outline:none}
+.pc-in:focus{border-color:var(--bl)}
+.pc-drift-hit{color:var(--warn);font-weight:700}
+.pc-rail-card{padding:10px 11px;border-radius:7px;border:1px solid var(--bd);background:var(--panel);cursor:pointer;transition:border-color .12s}
+.pc-rail-card:hover{border-color:var(--bl)}
+.pc-rail-card.ok{border-left:3px solid var(--up)}
+.pc-rail-card.warning{border-left:3px solid var(--warn)}
+.pc-rail-card.danger{border-left:3px solid var(--dn)}
 </style>
 </head>
 <body>
@@ -233,6 +260,7 @@ tr:hover td{background:rgba(109,93,246,.06)}
     <div class="sb-grp">Strategy &amp; Execution</div>
     <button class="nav-item" data-v="s12"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg><span class="nav-lbl">12. Macro Outlook</span></button>
     <button class="nav-item" data-v="s13"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="nav-lbl">13. Trade Ideas</span></button>
+    <button class="nav-item" data-v="s14"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-lbl">14. Passive Core</span></button>
     <div class="sb-grp">Platform</div>
     <button class="nav-item" data-v="sys"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg><span class="nav-lbl">System &amp; Feeds</span></button>
   </nav>
@@ -476,8 +504,92 @@ const SEC_TITLES={
   s7:'7. Equity Markets', s8:'8. Sector Rotation',
   s9:'9. Commodities', s10:'10. Cryptocurrency Markets',
   s11:'11. Market Sentiment & Positioning', s12:'12. Global Macro Outlook & Strategy',
-  s13:'13. Trade Ideas & Opportunities', sys:'System & Data Pipeline'
+  s13:'13. Trade Ideas & Opportunities', s14:'14. Passive Core Execution (Dev-A)',
+  sys:'System & Data Pipeline'
 };
+
+/* Passive Core v6.0 (Dev-A) Helpers — uses live D.passive_core if wired, else clean fallback from data.json */
+const PC_TICKERS=[
+  {id:'VOO',  name:'S&P 500 Core'},
+  {id:'QQQM', name:'Nasdaq-100 Growth / AI'},
+  {id:'VTV',  name:'US Large-Cap Value'},
+  {id:'CHF',  name:'Swiss Franc Cash (Crisis)'},
+  {id:'SGOV', name:'0–3M US T-Bills (Crisis)'},
+  {id:'GLD',  name:'Physical Gold (Crisis)'}
+];
+const PC_STORE_KEY='gmt_passive_core_chf_v6';
+function pcLastFriday(y,m){
+  const d=new Date(Date.UTC(y,m+1,0));
+  while(d.getUTCDay()!==5)d.setUTCDate(d.getUTCDate()-1);
+  return d;
+}
+function pcIso(d){return d.toISOString().slice(0,10);}
+function buildPassiveCoreFallback(D,A,F){
+  const _n=new Date();
+  const now=new Date(Date.UTC(_n.getUTCFullYear(),_n.getUTCMonth(),_n.getUTCDate()));
+  const lfCur=pcLastFriday(now.getUTCFullYear(),now.getUTCMonth());
+  const inMe=now.getUTCDate()>=lfCur.getUTCDate();
+  const nxtMe=now<=lfCur?lfCur:pcLastFriday(now.getUTCFullYear(),now.getUTCMonth()+1);
+  const qM=[2,5,8,11].find(m=>pcLastFriday(now.getUTCFullYear(),m)>=now);
+  const nxtQe=qM!=null?pcLastFriday(now.getUTCFullYear(),qM):pcLastFriday(now.getUTCFullYear()+1,2);
+  const spy=A.spy||A.spx||{}, vix=A.vix?.last??null;
+  const spyVs200=(spy.last!=null&&spy.ma200)?((spy.last/spy.ma200-1)*100):null;
+  const hyBp=F.BAMLH0A0HYM2?.last!=null?F.BAMLH0A0HYM2.last*100:null;
+  const hy4wBp=(F.BAMLH0A0HYM2?.last!=null&&F.BAMLH0A0HYM2?.m1!=null)?(F.BAMLH0A0HYM2.last-F.BAMLH0A0HYM2.m1)*100:0;
+  const nfci=F.NFCI?.last??null;
+  const nfci4w=(F.NFCI?.last!=null&&F.NFCI?.m1!=null)?(F.NFCI.last-F.NFCI.m1):0;
+  const d1Vix=vix!=null&&vix>35, d1Spy=spyVs200!=null&&spyVs200<-12;
+  const d2Hy=hyBp!=null&&(hyBp>600||hy4wBp>=150), d2Nfci=nfci!=null&&(nfci>0.5||nfci4w>=0.3);
+  const brkOn=(d1Vix||d1Spy)&&(d2Hy||d2Nfci);
+  const dfii=F.DFII10?.last??null;
+  const dfiiChgBp=(F.DFII10?.last!=null&&F.DFII10?.m1!=null)?(F.DFII10.last-F.DFII10.m1)*100:0;
+  const realUp=dfiiChgBp>15;
+  const ndxM3=A.ndx?.m3, spxM3=A.spx?.m3;
+  const qvBelow=(ndxM3!=null&&spxM3!=null)?(ndxM3<spxM3):false;
+  const style=(realUp&&qvBelow)?'VALUE':'GROWTH';
+  const state=brkOn?'CRISIS':'NORMAL';
+  const targets=state==='CRISIS'
+    ?{VOO:34.6,QQQM:0,VTV:11.5,CHF:21.5,SGOV:18.9,GLD:13.5}
+    :(style==='VALUE'?{VOO:65,QQQM:5,VTV:30,CHF:0,SGOV:0,GLD:0}:{VOO:65,QQQM:30,VTV:5,CHF:0,SGOV:0,GLD:0});
+  const totalTgt=Object.fromEntries(Object.entries(targets).map(([k,v])=>[k,Number((v*0.65).toFixed(2))]));
+  const g1=(spy.last!=null&&spy.ma200!=null)?(spy.last>spy.ma200?1:-1):0;
+  const g2=hyBp!=null?(hyBp<500&&hy4wBp<=0?1:(hyBp>=500? -1:0)):0;
+  const g5=nfci!=null?(nfci<0&&nfci4w<=0?1:(nfci>0&&nfci4w>0?-1:0)):0;
+  return {
+    _fallback:true,
+    strategy_version:'v6.0 (Dev-A)',
+    sleeve_share_pct:65,
+    as_of:(D?.generated_at||'').slice(0,10)||pcIso(now),
+    state, prev_state:state, active_style:style, live_style_preview:style,
+    action:brkOn?'IMMEDIATE_CRISIS_SHIFT':(inMe?'REBALANCE_MONTH_END':'HOLD'),
+    action_label:brkOn?'RED ALERT: SHIFT TO CRISIS MODE IMMEDIATELY':(inMe?'MONTH-END REVIEW: CHECK DRIFT (>= 5pp) & REBALANCE':'HOLD — NO ACTION REQUIRED'),
+    severity:brkOn?'danger':(inMe?'warning':'ok'),
+    is_month_end_window:inMe,
+    next_monthly_review:pcIso(nxtMe),
+    days_to_monthly_review:Math.max(0,Math.ceil((nxtMe-now)/864e5)),
+    next_quarterly_review:pcIso(nxtQe),
+    drift_band_pp:5.0,
+    targets_passive_pct:targets,
+    targets_total_portfolio_pct:totalTgt,
+    macro_score:g1+g2+g5,
+    groups:{
+      G1_equity_trend:{score:g1}, G2_credit:{score:g2}, G3_economy:{score:0},
+      G4_risk_appetite:{score:0}, G5_nfci:{score:g5}
+    },
+    breaker:{
+      active:brkOn, domain1_equity_hit:d1Vix||d1Spy, domain2_credit_hit:d2Hy||d2Nfci,
+      vix:vix!=null?Number(vix.toFixed(2)):null, vix_trigger:d1Vix,
+      spy_vs_200ma_pct:spyVs200!=null?Number(spyVs200.toFixed(2)):null, spy_crash_trigger:d1Spy,
+      hy_oas_bp:hyBp!=null?Number(hyBp.toFixed(1)):null, hy_4w_chg_bp:Number(hy4wBp.toFixed(1)), hy_trigger:d2Hy,
+      nfci:nfci!=null?Number(nfci.toFixed(3)):null, nfci_4w_chg:Number(nfci4w.toFixed(3)), nfci_trigger:d2Nfci
+    },
+    style_gate:{
+      live_style:style, dfii10_pct:dfii!=null?Number(dfii.toFixed(2)):null,
+      dfii10_13w_chg_bp:Number(dfiiChgBp.toFixed(1)), real_yield_rising:realUp,
+      qqq_vtv_vs_200ma_pct:null, qqq_vtv_below_200:qvBelow
+    }
+  };
+}
 
 function buildScenarioCards(NT, F, mac, A, D){
   const custom=NT?.scenarios;
@@ -528,6 +640,7 @@ function buildScenarioCards(NT, F, mac, A, D){
 function initApp(D,CB,OD,CAL,FM,NT,TR){
   const A=D?.assets||{}, F=D?.fred||{}, mac=D?.macro||{}, st=D?.status||{};
   const H=D?.history||{}, HP=H.prices||{}, HM=H.macro||{}, HX=H.cross||{}, CG=D?.crypto_global, RL=D?.regional_live||{};
+  const PC=(D&&D.passive_core&&D.passive_core.targets_passive_pct)?D.passive_core:buildPassiveCoreFallback(D,A,F);
 
   // Live CME FedWatch (ZQ Futures) with automatic fallback to docs/manual/fedmon.json
   const fwLive=!!(D?.fedwatch?.meetings?.length);
@@ -560,7 +673,7 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
   sp.title=D?`Automated data updated ${D.generated_at} · Click for System & Feeds`:'System & Feeds';
   sp.onclick=()=>openView('sys');
 
-  // Right Contextual Panel with Inline Watchlist Sparklines
+  // Right Contextual Panel with Passive Core Quick Card + Inline Watchlist Sparklines
   const hiEvents=(CAL?.events||[]).filter(e=>e.impact===3).slice(0,5);
   const watchKeys=[
     ['spx','S&P 500','SPX',0,'s7'],
@@ -570,7 +683,19 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
     ['oil','WTI Oil','CL=F',2,'s9'],
     ['btc','Bitcoin','BTC',0,'s10']
   ].filter(x=>A[x[0]]);
+  const pcSev=PC.severity||'ok';
+  const pcBadgeCls=pcSev==='danger'?'b-dn':(pcSev==='warning'?'b-wn':'b-up');
   railEl.innerHTML=`
+    <div class="rail-sec">
+      <h4>Passive Core (65% · Dev-A)</h4>
+      <div class="pc-rail-card ${pcSev}" data-jump="s14">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b style="font-size:12.5px;color:#fff">${esc(PC.state)} · ${esc(PC.active_style)}</b>
+          <span class="badge ${pcBadgeCls}" id="pc_rail_badge">${PC.action==='HOLD'?'HOLD':(PC.action==='IMMEDIATE_CRISIS_SHIFT'?'CRISIS':'CHECK')}</span>
+        </div>
+        <div class="mu mono" style="font-size:11px;margin-top:4px">Breaker: ${PC.breaker?.active?'ACTIVE':'OFF'} · Next Review: ${esc(PC.next_monthly_review)}</div>
+      </div>
+    </div>
     <div class="rail-sec">
       <h4>Key Watchlist · 16-Week Trend</h4>
       ${watchKeys.map(([k,l,tk,d,sec])=>`
@@ -817,6 +942,70 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
       <button class="btn on" data-fc="All">All Conviction</button><button class="btn" data-fc="High">High</button><button class="btn" data-fc="Medium">Medium</button><button class="btn" data-fc="Low">Low</button>
     </div><div id="trades_box" class="grid g2"></div>`;
 
+  // -------- SECTION 14: PASSIVE CORE EXECUTION (DEV-A) --------
+  const pb=PC.breaker||{}, psg=PC.style_gate||{}, pg=PC.groups||{};
+  const pcFallbackWarn=PC._fallback?`<div class="warn am" style="margin-bottom:14px"><b>Preview Mode:</b> Showing live indicators from your existing <code>data.json</code>. Wire <code>passive_core_engine.py</code> into <code>scripts/update_data.py</code> for exact 13W DFII10, QQQ/VTV 200D MA, and persisted <code>CRISIS</code> / <code>HALF_REENTRY</code> state.</div>`:'';
+  const pcGroupChips=[
+    ['G1 Eq', pg.G1_equity_trend?.score??0],
+    ['G2 Cr', pg.G2_credit?.score??0],
+    ['G3 Ec', pg.G3_economy?.score??0],
+    ['G4 Rk', pg.G4_risk_appetite?.score??0],
+    ['G5 FC', pg.G5_nfci?.score??0]
+  ].map(([lbl,v])=>`<div class="pc-gchip"><small>${lbl}</small><b class="${v>0?'up':v<0?'dn':'mu'}">${v>0?'+1':v}</b></div>`).join('');
+
+  const pcRefMatrix=`<div class="sc"><table>
+    <tr><th>Active State / Mode</th><th class="r">VOO</th><th class="r">QQQM</th><th class="r">VTV</th><th class="r">CHF</th><th class="r">SGOV</th><th class="r">GLD</th><th>Trigger Rule</th></tr>
+    <tr><td><b>Normal — Growth Mode</b></td><td class="r"><b>65.0%</b></td><td class="r up"><b>30.0%</b></td><td class="r">5.0%</td><td class="r mu">0%</td><td class="r mu">0%</td><td class="r mu">0%</td><td class="mu">Default outside Crisis (unless Value gate passes)</td></tr>
+    <tr><td><b>Normal — Value Mode</b></td><td class="r"><b>65.0%</b></td><td class="r">5.0%</td><td class="r bl"><b>30.0%</b></td><td class="r mu">0%</td><td class="r mu">0%</td><td class="r mu">0%</td><td class="mu">Month-End: DFII10 13W Δ &gt; +15bp AND QQQ/VTV &lt; 200D MA</td></tr>
+    <tr><td><b>Crisis Mode (53.85% Def)</b></td><td class="r">34.6%</td><td class="r mu">0%</td><td class="r">11.5%</td><td class="r dn"><b>21.5%</b></td><td class="r dn"><b>18.9%</b></td><td class="r dn"><b>13.5%</b></td><td class="mu">Immediate 2-Domain Breaker OR Quarter-End Score = −5</td></tr>
+    <tr><td><b>Half-Reentry (26.9% Def)</b></td><td class="r">47.5%</td><td class="r">21.9% / 3.7%</td><td class="r">3.7% / 21.9%</td><td class="r">10.8%</td><td class="r">9.4%</td><td class="r">6.7%</td><td class="mu">Q-End Step 1 when Breaker OFF &amp; (Score ≥ −2 or SPY &gt; 200D)</td></tr>
+  </table></div>`;
+
+  const s14Html=pgHead('Passive Core Execution Engine (Dev-A)','Automated 65% Passive Core sleeve (CHF) — Crisis-Only 2-Domain Shield + Monthly Macro Style Gate. Backtest (2004–2026): 10.17% CAGR, −41.16% MaxDD, 0.65 Sharpe.',
+    `<div style="text-align:right;font-size:12px" class="mono mu"><div>As of <b style="color:#fff">${esc(PC.as_of)}</b></div><div>Next Monthly Review: <b style="color:var(--cy)">${esc(PC.next_monthly_review)} (${PC.days_to_monthly_review}d)</b></div></div>`)+
+    pcFallbackWarn+
+    `<div id="pc_banner" class="pc-banner ${PC.severity||'ok'}">
+      <div><div class="pc-banner-main" id="pc_act_lbl">${esc(PC.action_label)}</div><div class="pc-banner-sub" id="pc_act_sub">Checking 2-Domain Crisis Breaker, Monthly Style Gate, and 5.0 pp Drift Band…</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge ${PC.state==='CRISIS'?'b-dn':PC.state==='HALF_REENTRY'?'b-wn':'b-up'}">STATE: ${esc(PC.state)}</span>
+        <span class="badge ${PC.active_style==='VALUE'?'b-wn':'b-bl'}">STYLE: ${esc(PC.active_style)}</span>
+        <span class="badge">${PC._fallback?'PREVIEW':'LIVE ENGINE'}</span>
+      </div>
+    </div>
+    <div class="grid g3">
+      ${panel('1. Crisis-Only Shield',pb.active?'BREAKER ACTIVE':'BREAKER OFF','Fires immediately only when BOTH Domain 1 (Equity) AND Domain 2 (Credit/Liquidity) trigger simultaneously. MOVE & SOFR excluded.',
+        `<div class="pc-kv"><span>D1 · VIX (&gt; 35)</span><b class="${pb.vix_trigger?'dn':''}">${pb.vix!=null?nf(pb.vix,2):'–'}</b></div>
+         <div class="pc-kv"><span>D1 · SPY vs 200D MA (&lt; −12%)</span><b class="${pb.spy_crash_trigger?'dn':''}">${pb.spy_vs_200ma_pct!=null?(pb.spy_vs_200ma_pct>=0?'+':'')+nf(pb.spy_vs_200ma_pct,2)+'%':'–'}</b></div>
+         <div class="pc-kv"><span>D2 · HY OAS (&gt; 600bp / +150 4W)</span><b class="${pb.hy_trigger?'dn':''}">${pb.hy_oas_bp!=null?`${nf(pb.hy_oas_bp,0)}bp (${pb.hy_4w_chg_bp>=0?'+':''}${nf(pb.hy_4w_chg_bp,0)})`:'–'}</b></div>
+         <div class="pc-kv"><span>D2 · NFCI (&gt; +0.50 / +0.30 4W)</span><b class="${pb.nfci_trigger?'dn':''}">${pb.nfci!=null?`${nf(pb.nfci,3)} (${pb.nfci_4w_chg>=0?'+':''}${nf(pb.nfci_4w_chg,3)})`:'–'}</b></div>`,
+        `<span>D1: ${pb.domain1_equity_hit?'HIT':'OK'} · D2: ${pb.domain2_credit_hit?'HIT':'OK'}</span>`)}
+      ${panel('2. Monthly Macro Style Gate','LIVE: '+esc(psg.live_style||'GROWTH'),'Evaluated on the last Friday of each month. VALUE activates only when 10Y real yields rose > +15bp over 13 weeks AND QQQ/VTV is below its 200-day average.',
+        `<div class="pc-kv"><span>10Y TIPS Real Yield (DFII10)</span><b>${psg.dfii10_pct!=null?nf(psg.dfii10_pct,2)+'%':'–'}</b></div>
+         <div class="pc-kv"><span>DFII10 13W Change (&gt; +15bp)</span><b class="${psg.real_yield_rising?'dn':'up'}">${psg.dfii10_13w_chg_bp!=null?(psg.dfii10_13w_chg_bp>=0?'+':'')+nf(psg.dfii10_13w_chg_bp,1)+' bp':'–'}</b></div>
+         <div class="pc-kv"><span>QQQ / VTV vs 200D MA (&lt; 0%)</span><b class="${psg.qqq_vtv_below_200?'dn':'up'}">${psg.qqq_vtv_vs_200ma_pct!=null?(psg.qqq_vtv_vs_200ma_pct>=0?'+':'')+nf(psg.qqq_vtv_vs_200ma_pct,2)+'%':(psg.qqq_vtv_below_200?'Below (proxy)':'Above (proxy)')}</b></div>
+         <div class="pc-kv"><span>Active Equity Split</span><b class="bl">${PC.active_style==='VALUE'?'65% VOO · 30% VTV · 5% QQQM':'65% VOO · 30% QQQM · 5% VTV'}</b></div>`,
+        `<span>Locks at Month-End (${esc(PC.next_monthly_review)})</span>`)}
+      ${panel('3. 5-Group Macro Score',`SCORE: ${PC.macro_score>=0?'+':''}${PC.macro_score} / 5`,'Used strictly for the Quarter-End −5 Crisis fallback and 2-Step Quarter-End Re-Entry (never for intermediate Bear cash shifts).',
+        `<div style="font-size:12px;color:var(--tx2)">Next Quarter-End Review: <b class="mono" style="color:#fff">${esc(PC.next_quarterly_review)}</b></div>
+         <div class="pc-groups">${pcGroupChips}</div>
+         <div class="pc-kv" style="margin-top:10px"><span>Re-Entry Gate (from Crisis)</span><b>Score ≥ −2 or SPY &gt; 200D</b></div>`,
+        `<span>65% Passive · 25% Active · 10% Day</span>`)}
+    </div>
+    <div style="margin-top:18px">${panel('IBKR Target Weights & Live Rebalance Ticket (CHF)','65% Sleeve · 5pp Drift Band','Enter your current CHF balances per holding (saved locally in this browser). Add any new CHF deposit first so cash routes into underweight ETFs before selling.',
+      `<div class="bar" style="justify-content:space-between">
+         <span class="mu" style="font-size:12px">Limit orders during US cash hours (15:30–22:00 CET). Trade only on Crisis alert or Month-End if Max Drift ≥ 5.0 pp.</span>
+         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+           <label class="mu" style="font-size:12px;display:inline-flex;align-items:center;gap:6px">New CHF Deposit:<input id="pc_new_cash" class="pc-in" type="number" step="100" value="0"></label>
+           <button class="btn on" id="pc_sync_btn" title="Set current balances equal to target after executing IBKR orders">Mark Rebalanced</button>
+         </div>
+       </div>
+       <div class="sc"><table>
+         <thead><tr><th>Instrument</th><th class="r">Target (Passive %)</th><th class="r">Total 65% Port</th><th class="r">Current Balance (CHF)</th><th class="r">Current %</th><th class="r">Drift (pp)</th><th class="r">Target Value (CHF)</th><th class="r">IBKR Order (CHF)</th></tr></thead>
+         <tbody id="pc_tbody"></tbody>
+       </table></div>`,
+      `<span>Balances auto-saved in browser localStorage · Click "Mark Rebalanced" after IBKR fills</span>`)}</div>
+    <div style="margin-top:18px">${panel('Locked Allocation Matrix Reference','v6.0 Dev-A','All target weights shown as % of the 65% Passive Core sleeve (Crisis Defensive = 53.85% of Passive = 35.0% of Total Portfolio).',pcRefMatrix)}</div>`;
+
   // -------- SYSTEM & FEEDS --------
   const manTbl=`<div class="sc"><table><tr><th>Manual File</th><th>Status</th><th class="r">Last Updated</th><th class="r">Age</th><th>Recommended Cadence</th><th>Repository Path</th></tr>${manualFiles.map(m=>{
     const cls=m.state==='FRESH'?'b-up':m.state==='AGING'?'b-wn':'b-dn';
@@ -836,7 +1025,85 @@ function initApp(D,CB,OD,CAL,FM,NT,TR){
     `<div class="view on" id="v-s1">${s1Html}</div><div class="view" id="v-s2">${s2Html}</div><div class="view" id="v-s3">${s3Html}</div><div class="view" id="v-s4">${s4Html}</div>`+
     `<div class="view" id="v-s5">${s5Html}</div><div class="view" id="v-s6">${s6Html}</div><div class="view" id="v-s7">${s7Html}</div><div class="view" id="v-s8">${s8Html}</div>`+
     `<div class="view" id="v-s9">${s9Html}</div><div class="view" id="v-s10">${s10Html}</div><div class="view" id="v-s11">${s11Html}</div>`+
-    `<div class="view" id="v-s12">${s12Html}</div><div class="view" id="v-s13">${s13Html}</div><div class="view" id="v-sys">${sSysHtml}</div>`;
+    `<div class="view" id="v-s12">${s12Html}</div><div class="view" id="v-s13">${s13Html}</div><div class="view" id="v-s14">${s14Html}</div><div class="view" id="v-sys">${sSysHtml}</div>`;
+
+  // -------- SECTION 14 INTERACTIVE IBKR TICKET --------
+  const loadPcBal=()=>{
+    try{const s=JSON.parse(storeGet(PC_STORE_KEY,'null'));if(s&&typeof s==='object')return s;}catch{}
+    return {VOO:42250,QQQM:19500,VTV:3250,CHF:0,SGOV:0,GLD:0};
+  };
+  const fmtChf=v=>(v<0?'−':'')+'CHF '+Math.abs(Math.round(v)).toLocaleString('en-US');
+  const renderPcTicket=()=>{
+    const tbody=document.getElementById('pc_tbody'); if(!tbody)return;
+    const bal=loadPcBal();
+    const newCash=parseFloat(document.getElementById('pc_new_cash')?.value)||0;
+    const curTot=PC_TICKERS.reduce((s,t)=>s+(parseFloat(bal[t.id])||0),0);
+    const postTot=curTot+newCash;
+    const tgts=PC.targets_passive_pct||{}, totTgts=PC.targets_total_portfolio_pct||{};
+    let maxDrift=0;
+    tbody.innerHTML=PC_TICKERS.map(t=>{
+      const curVal=parseFloat(bal[t.id])||0;
+      const curPct=curTot>0?(curVal/curTot)*100:0;
+      const tgtPct=tgts[t.id]||0;
+      const drift=curPct-tgtPct;
+      if(Math.abs(drift)>maxDrift)maxDrift=Math.abs(drift);
+      const tgtVal=postTot*(tgtPct/100);
+      const ord=tgtVal-curVal;
+      const ordCls=Math.abs(ord)<50?'mu':(ord>0?'up':'dn');
+      const ordTxt=Math.abs(ord)<50?'–':((ord>0?'BUY +':'SELL ')+fmtChf(ord));
+      const dCls=Math.abs(drift)>=(PC.drift_band_pp||5)?'pc-drift-hit':'';
+      return `<tr>
+        <td><b>${t.id}</b> <span class="mu" style="font-size:11.5px">${t.name}</span></td>
+        <td class="r"><b>${tgtPct.toFixed(1)}%</b></td>
+        <td class="r mu">${(totTgts[t.id]||0).toFixed(1)}%</td>
+        <td class="r"><input class="pc-in pc-bal" data-tk="${t.id}" type="number" step="100" value="${Math.round(curVal)}"></td>
+        <td class="r">${curPct.toFixed(1)}%</td>
+        <td class="r ${dCls}">${drift>=0?'+':''}${drift.toFixed(1)} pp</td>
+        <td class="r">${fmtChf(tgtVal)}</td>
+        <td class="r ${ordCls}"><b>${ordTxt}</b></td>
+      </tr>`;
+    }).join('')+`<tr>
+      <td><b>TOTAL PASSIVE CORE (65% SLEEVE)</b></td>
+      <td class="r"><b>100.0%</b></td><td class="r mu">${PC.sleeve_share_pct||65}%</td>
+      <td class="r"><b>${fmtChf(curTot)}</b></td><td class="r"><b>100.0%</b></td>
+      <td class="r ${maxDrift>=5?'pc-drift-hit':''}"><b>Max ${maxDrift.toFixed(1)} pp</b></td>
+      <td class="r"><b>${fmtChf(postTot)}</b></td>
+      <td class="r bl"><b>${newCash>0?'Deploy +'+fmtChf(newCash):'Net CHF 0'}</b></td>
+    </tr>`;
+    tbody.querySelectorAll('.pc-bal').forEach(inp=>inp.onchange=()=>{
+      const u=loadPcBal(); u[inp.dataset.tk]=parseFloat(inp.value)||0;
+      storeSet(PC_STORE_KEY, JSON.stringify(u)); renderPcTicket();
+    });
+    const ban=document.getElementById('pc_banner'), lbl=document.getElementById('pc_act_lbl'), sub=document.getElementById('pc_act_sub'), rb=document.getElementById('pc_rail_badge');
+    if(PC.action==='IMMEDIATE_CRISIS_SHIFT'){
+      ban.className='pc-banner danger'; lbl.textContent=PC.action_label;
+      sub.textContent='Execute limit orders during US cash hours immediately. Ignore 5.0 pp drift band.';
+      if(rb){rb.className='badge b-dn';rb.textContent='CRISIS';}
+    }else if(PC.is_month_end_window&&maxDrift>=5.0){
+      ban.className='pc-banner warning'; lbl.textContent=`REBALANCE AT MONTH-END (Max Drift ${maxDrift.toFixed(1)} pp ≥ 5.0 pp)`;
+      sub.textContent='Route new CHF deposits into underweight ETFs first, then execute listed IBKR limit orders.';
+      if(rb){rb.className='badge b-wn';rb.textContent='REBAL';}
+    }else if(PC.is_month_end_window&&maxDrift<5.0&&PC.state===(PC.prev_state||PC.state)){
+      ban.className='pc-banner ok'; lbl.textContent=`HOLD — MONTH-END DRIFT OK (Max ${maxDrift.toFixed(1)} pp < 5.0 pp)`;
+      sub.textContent=`No trades needed this month. Next monthly check: ${PC.next_monthly_review}.`;
+      if(rb){rb.className='badge b-up';rb.textContent='HOLD';}
+    }else{
+      ban.className='pc-banner '+(PC.severity||'ok'); lbl.textContent=PC.action_label;
+      sub.textContent=`Live Max Drift: ${maxDrift.toFixed(1)} pp (Band: 5.0 pp) · Next Monthly Review: ${PC.next_monthly_review} (${PC.days_to_monthly_review}d)`;
+      if(rb){rb.className='badge '+(PC.severity==='warning'?'b-wn':'b-up');rb.textContent=PC.action==='HOLD'?'HOLD':'CHECK';}
+    }
+  };
+  document.getElementById('pc_new_cash')?.addEventListener('input', renderPcTicket);
+  document.getElementById('pc_sync_btn')?.addEventListener('click', ()=>{
+    const bal=loadPcBal(), newCash=parseFloat(document.getElementById('pc_new_cash')?.value)||0;
+    const postTot=PC_TICKERS.reduce((s,t)=>s+(parseFloat(bal[t.id])||0),0)+newCash;
+    const synced={};
+    PC_TICKERS.forEach(t=>{synced[t.id]=Math.round(postTot*((PC.targets_passive_pct?.[t.id]||0)/100));});
+    storeSet(PC_STORE_KEY, JSON.stringify(synced));
+    const nc=document.getElementById('pc_new_cash'); if(nc)nc.value=0;
+    renderPcTicket();
+  });
+  renderPcTicket();
 
   // -------- DYNAMIC CONTEXT/ANALYSIS/NARRATIVE BUILDERS --------
   function updateCurveCAN(canId, activeSet){
