@@ -9,6 +9,7 @@ CG_KEY = os.environ.get("COINGECKO_API_KEY", "").strip()
 BASE_DIR = os.path.join(os.path.dirname(__file__), "..")
 OUT_PATH = os.path.join(BASE_DIR, "docs", "data.json")
 CB_MANUAL_PATH = os.path.join(BASE_DIR, "docs", "manual", "central_banks.json")
+PASSIVE_STATE_PATH = os.path.join(BASE_DIR, "docs", "passive_core_state.json")
 NOW_UTC = dt.datetime.now(dt.timezone.utc)
 
 FRED_SERIES = [
@@ -43,6 +44,7 @@ YF_TICKERS = {
     "move": "^MOVE", "vix": "^VIX",
     "spx": "^GSPC", "nasdaq": "^IXIC", "ndx": "^NDX", "dow": "^DJI",
     "russell": "^RUT", "rsp": "RSP", "spy": "SPY", "iwm": "IWM", "eem": "EEM",
+    "qqq": "QQQ", "vtv": "VTV",
     "dxy": "DX-Y.NYB", "eurusd": "EURUSD=X", "usdjpy": "JPY=X",
     "gbpusd": "GBPUSD=X", "usdchf": "CHF=X",
     "eurostoxx": "^STOXX50E", "dax": "^GDAXI", "ftse": "^FTSE",
@@ -111,6 +113,17 @@ BANK_TO_ISOS = [
     (["reserve bank of australia", "rba"], ["AUS"]),
     (["new zealand", "rbnz"], ["NZL"])
 ]
+
+# Passive Core v6.0 (Dev-A) Locked Target Matrix (% of 65% Passive Sleeve)
+PASSIVE_PORTFOLIO_SHARE = 0.65
+PASSIVE_TARGETS = {
+    ("NORMAL", "GROWTH"):       {"VOO": 65.0, "QQQM": 30.0, "VTV": 5.0,  "CHF": 0.0,  "SGOV": 0.0,  "GLD": 0.0},
+    ("NORMAL", "VALUE"):        {"VOO": 65.0, "QQQM": 5.0,  "VTV": 30.0, "CHF": 0.0,  "SGOV": 0.0,  "GLD": 0.0},
+    ("CRISIS", "GROWTH"):       {"VOO": 34.6, "QQQM": 0.0,  "VTV": 11.5, "CHF": 21.5, "SGOV": 18.9, "GLD": 13.5},
+    ("CRISIS", "VALUE"):        {"VOO": 34.6, "QQQM": 0.0,  "VTV": 11.5, "CHF": 21.5, "SGOV": 18.9, "GLD": 13.5},
+    ("HALF_REENTRY", "GROWTH"): {"VOO": 47.5, "QQQM": 21.9, "VTV": 3.7,  "CHF": 10.8, "SGOV": 9.4,  "GLD": 6.7},
+    ("HALF_REENTRY", "VALUE"):  {"VOO": 47.5, "QQQM": 3.7,  "VTV": 21.9, "CHF": 10.8, "SGOV": 9.4,  "GLD": 6.7},
+}
 
 def r2(v, d=2):
     if v is None or (isinstance(v, (float, np.floating)) and (math.isnan(v) or math.isinf(v))):
@@ -196,7 +209,6 @@ def fetch_fedwatch(fred_raw, fed_lower=None):
         return None
     meeting_ym = {(y, m) for y, m, _ in FOMC_MEETINGS}
 
-    # Determine required ZQ contract months
     needed = set()
     for y, m, _ in upcoming:
         needed.add((y, m))
@@ -241,7 +253,6 @@ def fetch_fedwatch(fred_raw, fed_lower=None):
         days_in_m = calendar.monthrange(y, m)[1]
         r_end, used_tk, used_px = None, None, None
 
-        # CME FedWatch rule: prefer clean non-meeting next month when available
         if (ny, nm) not in meeting_ym and (ny, nm) in zq_prices:
             used_px = zq_prices[(ny, nm)]
             used_tk = zq_ticker(ny, nm)
@@ -285,7 +296,6 @@ def fetch_fedwatch(fred_raw, fed_lower=None):
             m_hike = 0.0
 
         dist = new_dist
-        # Clean buckets >= 0.1% and normalize to 100.0%
         clean = {f"{b:.2f}": round(v, 1) for b, v in sorted(dist.items()) if v >= 0.1}
         tot = sum(clean.values())
         if clean and abs(tot - 100.0) > 0.01:
@@ -440,6 +450,309 @@ def fetch_cot():
         except Exception:
             pass
     return {"date": rep_date, "rows": rows} if rows else None
+
+# ---------------------------------------------------------------------------
+# Passive Core v6.0 (Dev-A) Execution Engine (reuses already-fetched series)
+# ---------------------------------------------------------------------------
+def _last_friday(year, month):
+    last_day = calendar.monthrange(year, month)[1]
+    d = dt.date(year, month, last_day)
+    while d.weekday() != 4:
+        d -= dt.timedelta(days=1)
+    return d
+
+def _next_month_end_friday(as_of):
+    lf = _last_friday(as_of.year, as_of.month)
+    if as_of <= lf:
+        return lf
+    ny, nm = (as_of.year + 1, 1) if as_of.month == 12 else (as_of.year, as_of.month + 1)
+    return _last_friday(ny, nm)
+
+def _next_quarter_end_friday(as_of):
+    for m in (3, 6, 9, 12):
+        lf = _last_friday(as_of.year, m)
+        if as_of <= lf:
+            return lf
+    return _last_friday(as_of.year + 1, 3)
+
+def compute_passive_core(closes, fred_raw, state_path=PASSIVE_STATE_PATH, as_of_override=None, persist=True):
+    """
+    Computes live Passive Core v6.0 (Dev-A) signals, regime state, and exact target weights.
+    Reuses already-fetched `closes` and `fred_raw` (zero extra API calls).
+    """
+    spy = closes.get("spy")
+    if spy is None or len(spy) < 200:
+        return None
+
+    as_of = as_of_override or spy.index[-1].date()
+    spy_px = float(spy.iloc[-1])
+    spy_200 = float(spy.rolling(200).mean().iloc[-1])
+    spy_50_s = spy.rolling(50).mean()
+    spy_50_now = float(spy_50_s.iloc[-1])
+    spy_50_20d = float(spy_50_s.iloc[-21]) if len(spy_50_s) > 21 else spy_50_now
+    spy_vs_200_pct = (spy_px / spy_200 - 1.0) * 100.0
+    spy_above_200 = spy_px > spy_200
+
+    # G1 — Equity Trend
+    g1 = 1 if (spy_px > spy_200 and spy_50_now > spy_50_20d) else (-1 if (spy_px < spy_200 and spy_50_now < spy_50_20d) else 0)
+
+    # G2 — Credit Spreads (FRED HY OAS & IG OAS)
+    hy_s = fred_raw.get("BAMLH0A0HYM2")
+    ig_s = fred_raw.get("BAMLC0A0CM")
+    hy_bp = hy_4w_chg_bp = ig_bp = None
+    g2 = 0
+    d2_hy = False
+    if hy_s is not None and len(hy_s):
+        hy_bp = float(hy_s.iloc[-1]) * 100.0
+        hy_13w = val_ago(hy_s, 91)
+        hy_4w = val_ago(hy_s, 28)
+        hy_13w_bp = (hy_13w * 100.0) if hy_13w is not None else hy_bp
+        hy_4w_chg_bp = (hy_bp - hy_4w * 100.0) if hy_4w is not None else 0.0
+        if ig_s is not None and len(ig_s):
+            ig_bp = float(ig_s.iloc[-1]) * 100.0
+            ig_13w = val_ago(ig_s, 91)
+            ig_13w_bp = (ig_13w * 100.0) if ig_13w is not None else ig_bp
+            if hy_bp <= hy_13w_bp and ig_bp <= ig_13w_bp and hy_bp < 500.0:
+                g2 = 1
+            elif (hy_bp > hy_13w_bp and ig_bp > ig_13w_bp) or hy_bp >= 500.0:
+                g2 = -1
+        else:
+            g2 = 1 if (hy_bp <= hy_13w_bp and hy_bp < 500.0) else (-1 if (hy_bp > hy_13w_bp or hy_bp >= 500.0) else 0)
+        d2_hy = (hy_bp > 600.0) or (hy_4w_chg_bp >= 150.0)
+
+    # G3 — Economic Momentum (INDPRO YoY + ICSA 4W vs 52W)
+    ip_s = fred_raw.get("INDPRO")
+    ic_s = fred_raw.get("ICSA")
+    ip_yoy_now = None
+    ic_4w = ic_52w = None
+    g3 = 0
+    if ip_s is not None and len(ip_s) >= 16 and ic_s is not None and len(ic_s) >= 52:
+        ip_yoy_s = pct_chg_months(ip_s, 12, 40)
+        if len(ip_yoy_s) >= 4:
+            ip_yoy_now = float(ip_yoy_s.iloc[-1])
+            ip_yoy_3m = float(ip_yoy_s.iloc[-4])
+            ic_4w = float(ic_s.rolling(4).mean().iloc[-1])
+            ic_52w = float(ic_s.rolling(52).mean().iloc[-1])
+            ip_up = (ip_yoy_now >= 0.0) and (ip_yoy_now >= ip_yoy_3m)
+            ip_dn = (ip_yoy_now < 0.0) or (ip_yoy_now < ip_yoy_3m)
+            if ip_up and ic_4w <= ic_52w:
+                g3 = 1
+            elif ip_dn and ic_4w > 1.10 * ic_52w:
+                g3 = -1
+
+    # G4 — Risk Appetite (EEM/SPY, IWM/SPY, RSP/SPY vs rising/falling 200D MA)
+    up_cnt = dn_cnt = 0
+    g4_detail = {}
+    for sym in ("eem", "iwm", "rsp"):
+        s_sym = closes.get(sym)
+        if s_sym is None:
+            continue
+        df_r = pd.DataFrame({"a": s_sym, "b": spy}).dropna()
+        if len(df_r) < 221:
+            continue
+        ratio = df_r["a"] / df_r["b"]
+        ma200 = ratio.rolling(200).mean()
+        r_now, m_now, m_20d = float(ratio.iloc[-1]), float(ma200.iloc[-1]), float(ma200.iloc[-21])
+        if r_now > m_now and m_now > m_20d:
+            up_cnt += 1
+            g4_detail[sym.upper()] = "BULL"
+        elif r_now < m_now and m_now < m_20d:
+            dn_cnt += 1
+            g4_detail[sym.upper()] = "BEAR"
+        else:
+            g4_detail[sym.upper()] = "NEUTRAL"
+    g4 = 1 if up_cnt >= 2 else (-1 if dn_cnt >= 2 else 0)
+
+    # G5 — Financial Conditions (Chicago Fed NFCI)
+    nf_s = fred_raw.get("NFCI")
+    nfci_now = nfci_4w_chg = None
+    g5 = 0
+    d2_nfci = False
+    if nf_s is not None and len(nf_s):
+        nfci_now = float(nf_s.iloc[-1])
+        nf_4w = val_ago(nf_s, 28)
+        nfci_4w_chg = (nfci_now - nf_4w) if nf_4w is not None else 0.0
+        if nfci_now < 0.0 and nfci_4w_chg <= 0.0:
+            g5 = 1
+        elif nfci_now > 0.0 and nfci_4w_chg > 0.0:
+            g5 = -1
+        d2_nfci = (nfci_now > 0.50) or (nfci_4w_chg >= 0.30)
+
+    macro_score = int(g1 + g2 + g3 + g4 + g5)
+
+    # Rule 1 — Two-Domain Crisis Circuit Breaker (NO ^MOVE / NO SOFR)
+    vix_s = closes.get("vix")
+    vix_now = float(vix_s.iloc[-1]) if vix_s is not None and len(vix_s) else None
+    d1_vix = (vix_now is not None) and (vix_now > 35.0)
+    d1_spy = spy_px < 0.88 * spy_200
+    domain1_hit = d1_vix or d1_spy
+    domain2_hit = d2_hy or d2_nfci
+    breaker_on = domain1_hit and domain2_hit
+
+    # Rule 2 — Monthly Macro Style Gate (10Y Real Yield 13W > +15bp AND QQQ/VTV < 200D MA)
+    dfii_s = fred_raw.get("DFII10")
+    dfii_now = dfii_13w_chg_bp = None
+    real_yield_rising = False
+    if dfii_s is not None and len(dfii_s):
+        dfii_now = float(dfii_s.iloc[-1])
+        dfii_13w = val_ago(dfii_s, 91)
+        dfii_13w_chg_bp = ((dfii_now - dfii_13w) * 100.0) if dfii_13w is not None else 0.0
+        real_yield_rising = dfii_13w_chg_bp > 15.0
+
+    qqq_s, vtv_s = closes.get("qqq"), closes.get("vtv")
+    qv_now = qv_200 = qv_vs_200_pct = None
+    qv_below_200 = False
+    if qqq_s is not None and vtv_s is not None:
+        df_qv = pd.DataFrame({"q": qqq_s, "v": vtv_s}).dropna()
+        if len(df_qv) >= 200:
+            qv = df_qv["q"] / df_qv["v"]
+            qv_now = float(qv.iloc[-1])
+            qv_200 = float(qv.rolling(200).mean().iloc[-1])
+            qv_vs_200_pct = (qv_now / qv_200 - 1.0) * 100.0
+            qv_below_200 = qv_now < qv_200
+
+    live_style = "VALUE" if (real_yield_rising and qv_below_200) else "GROWTH"
+
+    # Load persisted path-dependent state
+    st = {"state": "NORMAL", "locked_style": live_style, "last_month_review": None, "last_quarter_review": None}
+    if state_path and os.path.exists(state_path):
+        try:
+            with open(state_path, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+            if isinstance(loaded, dict):
+                st.update(loaded)
+        except Exception:
+            pass
+
+    prev_state = st.get("state", "NORMAL")
+    prev_style = st.get("locked_style", live_style)
+
+    lf_cur = _last_friday(as_of.year, as_of.month)
+    last_cal_day = calendar.monthrange(as_of.year, as_of.month)[1]
+    # Month-end window: last Friday through end of month (or Thu before if last Friday is the final calendar day)
+    in_me = (as_of >= lf_cur) or (lf_cur.day == last_cal_day and as_of == lf_cur - dt.timedelta(days=1))
+    in_qe = (as_of.month in (3, 6, 9, 12)) and in_me
+
+    ym_tag = as_of.strftime("%Y-%m")
+    yq_tag = f"{as_of.year}-Q{(as_of.month - 1) // 3 + 1}"
+
+    new_state = prev_state
+    state_reason = "No state change"
+    if breaker_on:
+        new_state = "CRISIS"
+        state_reason = "Immediate 2-Domain Crisis Circuit Breaker active"
+    elif in_qe and st.get("last_quarter_review") != yq_tag:
+        if prev_state == "NORMAL" and macro_score == -5:
+            new_state = "CRISIS"
+            state_reason = "Quarter-end Macro Score hit -5"
+        elif prev_state == "CRISIS" and (macro_score >= -2 or spy_above_200):
+            new_state = "HALF_REENTRY"
+            state_reason = "Quarter-end Step 1 Re-entry (Breaker OFF & Score >= -2 or SPY > 200D MA)"
+        elif prev_state == "HALF_REENTRY":
+            if macro_score == -5:
+                new_state = "CRISIS"
+                state_reason = "Quarter-end relapsed to Score -5"
+            elif macro_score >= -1 or spy_above_200:
+                new_state = "NORMAL"
+                state_reason = "Quarter-end Step 2 Full Re-entry (NORMAL)"
+
+    # Style locks on month-end review (mid-month shows live preview without forcing early trades)
+    active_style = live_style if (in_me or st.get("last_month_review") is None) else prev_style
+
+    targets_passive = dict(PASSIVE_TARGETS[(new_state, active_style)])
+    targets_total = {k: r2(v * PASSIVE_PORTFOLIO_SHARE, 2) for k, v in targets_passive.items()}
+
+    if breaker_on and prev_state != "CRISIS":
+        action = "IMMEDIATE_CRISIS_SHIFT"
+        action_label = "RED ALERT: SHIFT TO CRISIS MODE IMMEDIATELY"
+        severity = "danger"
+    elif new_state != prev_state:
+        action = "REBALANCE_MONTH_END"
+        action_label = f"REGIME TRANSITION ({prev_state} -> {new_state}): REBALANCE NOW"
+        severity = "warning"
+    elif in_me:
+        action = "REBALANCE_MONTH_END"
+        action_label = (
+            f"MONTH-END STYLE FLIP ({prev_style} -> {active_style})"
+            if active_style != prev_style
+            else "MONTH-END REVIEW: CHECK DRIFT (>= 5pp) & REBALANCE"
+        )
+        severity = "warning"
+    else:
+        action = "HOLD"
+        action_label = "HOLD — NO ACTION REQUIRED"
+        severity = "ok"
+
+    if persist and state_path:
+        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        new_st = dict(st)
+        new_st["state"] = new_state
+        new_st["locked_style"] = active_style
+        new_st["updated_at"] = as_of.isoformat()
+        if in_me:
+            new_st["last_month_review"] = ym_tag
+        if in_qe:
+            new_st["last_quarter_review"] = yq_tag
+        with open(state_path, "w", encoding="utf-8") as f:
+            json.dump(new_st, f, indent=2)
+
+    nxt_me = _next_month_end_friday(as_of)
+    nxt_qe = _next_quarter_end_friday(as_of)
+
+    return {
+        "strategy_version": "v6.0 (Dev-A)",
+        "sleeve_share_pct": int(PASSIVE_PORTFOLIO_SHARE * 100),
+        "as_of": as_of.isoformat(),
+        "state": new_state,
+        "prev_state": prev_state,
+        "state_reason": state_reason,
+        "active_style": active_style,
+        "live_style_preview": live_style,
+        "action": action,
+        "action_label": action_label,
+        "severity": severity,
+        "is_month_end_window": in_me,
+        "is_quarter_end_window": in_qe,
+        "next_monthly_review": nxt_me.isoformat(),
+        "days_to_monthly_review": (nxt_me - as_of).days,
+        "next_quarterly_review": nxt_qe.isoformat(),
+        "drift_band_pp": 5.0,
+        "targets_passive_pct": targets_passive,
+        "targets_total_portfolio_pct": targets_total,
+        "macro_score": macro_score,
+        "groups": {
+            "G1_equity_trend": {"score": g1, "spy_px": r2(spy_px, 2), "spy_200ma": r2(spy_200, 2), "vs_200ma_pct": r2(spy_vs_200_pct, 2)},
+            "G2_credit": {"score": g2, "hy_oas_bp": r2(hy_bp, 1), "hy_4w_chg_bp": r2(hy_4w_chg_bp, 1), "ig_oas_bp": r2(ig_bp, 1)},
+            "G3_economy": {"score": g3, "indpro_yoy_pct": r2(ip_yoy_now, 2), "icsa_4w": r2(ic_4w, 0), "icsa_52w": r2(ic_52w, 0)},
+            "G4_risk_appetite": {"score": g4, "ratios": g4_detail},
+            "G5_nfci": {"score": g5, "nfci": r2(nfci_now, 3), "nfci_4w_chg": r2(nfci_4w_chg, 3)},
+        },
+        "breaker": {
+            "active": breaker_on,
+            "domain1_equity_hit": domain1_hit,
+            "domain2_credit_hit": domain2_hit,
+            "vix": r2(vix_now, 2),
+            "vix_trigger": d1_vix,
+            "spy_vs_200ma_pct": r2(spy_vs_200_pct, 2),
+            "spy_crash_trigger": d1_spy,
+            "hy_oas_bp": r2(hy_bp, 1),
+            "hy_4w_chg_bp": r2(hy_4w_chg_bp, 1),
+            "hy_trigger": d2_hy,
+            "nfci": r2(nfci_now, 3),
+            "nfci_4w_chg": r2(nfci_4w_chg, 3),
+            "nfci_trigger": d2_nfci,
+        },
+        "style_gate": {
+            "live_style": live_style,
+            "dfii10_pct": r2(dfii_now, 2),
+            "dfii10_13w_chg_bp": r2(dfii_13w_chg_bp, 1),
+            "real_yield_rising": real_yield_rising,
+            "qqq_vtv_ratio": r2(qv_now, 4),
+            "qqq_vtv_200ma": r2(qv_200, 4),
+            "qqq_vtv_vs_200ma_pct": r2(qv_vs_200_pct, 2),
+            "qqq_vtv_below_200": qv_below_200,
+        },
+    }
 
 def main():
     status = {}
@@ -779,6 +1092,17 @@ def main():
     cot = fetch_cot()
     status["cot"] = {"ok": bool(cot), "obs": cot["date"] if cot else None}
 
+    print("Computing Passive Core v6.0 (Dev-A) signals & regime state...")
+    passive_core = None
+    try:
+        passive_core = compute_passive_core(closes, fred_raw, state_path=PASSIVE_STATE_PATH, persist=True)
+        status["passive_core"] = {"ok": bool(passive_core), "obs": passive_core["as_of"] if passive_core else None}
+        if passive_core:
+            print(f"Passive Core Dev-A: {passive_core['state']} | {passive_core['active_style']} | {passive_core['action']}")
+    except Exception as e:
+        status["passive_core"] = {"ok": False, "error": str(e)}
+        print(f"Passive Core failed: {e}")
+
     payload = {
         "generated_at": NOW_UTC.isoformat(timespec="seconds"),
         "status": status, "fred": fred_out, "macro": macro,
@@ -787,6 +1111,7 @@ def main():
         "funding": funding, "assets": assets, "move": move_out,
         "ratios": ratios, "corr": corr_out, "cot": cot,
         "world_map": world_map, "crypto_global": crypto_global,
+        "passive_core": passive_core,
         "history": {"prices": hist_prices, "macro": hist_macro, "cross": hist_cross}
     }
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
