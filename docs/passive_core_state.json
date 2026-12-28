@@ -1,7 +1,7 @@
 {
   "state": "NORMAL",
   "locked_style": "VALUE",
-  "last_month_review": null,
-  "last_quarter_review": null,
-  "updated_at": "2026-12-24"
+  "last_month_review": "2026-12",
+  "last_quarter_review": "2026-Q4",
+  "updated_at": "2026-12-28"
 }
